@@ -1,4 +1,4 @@
-const V = 'dekiru-91810bc452';
+const V = 'dekiru-d79179f2ea';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 /* A new version takes over immediately: no waiting for every window of the app to close. */
 self.addEventListener('install', e => {
