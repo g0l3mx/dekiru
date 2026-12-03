@@ -296,7 +296,7 @@ ruby.kx rt{color:var(--ink3);font-weight:400}
 .opt[disabled]{cursor:default}
 .fb{margin-top:14px;padding:10px 14px;border-radius:8px;line-height:1.9}
 .fb.good{background:var(--matcha-soft);border-left:3px solid var(--matcha)}
-.fb.bad{background:var(--shu-soft);border-left:3px solid var(--shu)}
+.fb.bad{background:var(--shu-soft);border-left:3px solid var(--shu)}.whyno{margin-top:8px;font-size:15px;line-height:1.85}.whyno b[lang]{font-family:var(--f-jp);font-size:17px}.rk-step > .whyno{padding:8px 12px;border-radius:8px;background:var(--shu-soft);border-left:3px solid var(--shu)}
 .score{font-family:var(--f-disp);font-size:44px;font-weight:700}
 .opt-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .small{font-size:14px}
@@ -1464,6 +1464,75 @@ const kMini = x => `<ul class="kn-mini">${x.n.r.map(g => { const w = g.ex[0]; re
 const kQw = x => { const src = x.n ? [...x.n.r.flatMap(g => g.ex.slice(0, 2)), ...x.n.a] : x.w; const u = src.filter(w => x.w.filter(o => o.p === w.p).length === 1); return u.length ? u : x.w; };
 const kSurf = (w, k) => { const m = w.h.match(new RegExp('<ruby>' + k + '<rt>([^<]*)</rt>')); return m ? m[1] : null; };
 const kRd = g => g.t === 'on' ? kata2hira(g.b) : g.b.split('.')[0];
+
+/* ---------- wrong options: "you chose …" — what that option actually is ---------- */
+const WN = {chose:'Senin seçtiğin', own:(k, t) => `${k} kanjisinin başka bir ${t} okunuşu`, notHere:'ama bu kelimede değil', other:(k, m, t) => `${k} (${m}) kanjisinin ${t} okunuşu`, ex:'Örnek', trap:'tuzak şık', right:'Doğru okunuş',
+  long:'uzun ses う farkı', small:'küçük っ farkı', dak:'dakuten ゛ farkı', near:'benzer ses', alsoK:'Bu okunuş başka kanjilerde var', wordR:'böyle okunan kelime',
+  meanW:h => `${h} kelimesinin anlamı`, meanK:k => `${k} kanjisinin anlamı`, sent:t => `bu cümle şu demek: “${t}”`, pat:p => `${p} kalıbının anlamı`};
+const wnOpt = v => `<b lang="ja">${esc(v)}</b>`;
+const wnM = m => esc(String(m || '').split(/[;；]/)[0].trim());
+const wnEx = (w, k) => w ? ` ${WN.ex}: <span class="jp">${k ? kxHL(w.h, k) : w.h}</span> = ${esc(w.tr)}` : '';
+const wnLine = why => why ? `<div class="whyno">${WN.chose}: ${why}</div>` : '';
+const wnRd = g => g.t === 'on' ? esc(g.b) : kunHtml(g.b);
+const wnTrap = (v, r, extra) => `${wnOpt(v)} → ${WN.trap} (${trapKind(v, r)}). ${WN.right}: <span lang="ja">${esc(r)}</span>.${extra || ''}`;
+/* how a trap differs from the right reading: しょう／しょ, っ, ゛ */
+function trapKind(v, r){
+  if (Math.abs(v.length - r.length) === 1) {
+    const [L, S] = v.length > r.length ? [v, r] : [r, v];
+    for (let i = 0; i < L.length; i++) if (L[i] === 'う' && L.slice(0, i) + L.slice(i + 1) === S) return WN.long;
+  }
+  if (v.length === r.length) {
+    const d = []; for (let i = 0; i < v.length; i++) if (v[i] !== r[i]) d.push(i);
+    if (d.length === 1) { const a = v[d[0]], b = r[d[0]];
+      if (a === 'っ' || b === 'っ') return WN.small;
+      if (DAK[a] === b || DAK[b] === a) return WN.dak; }
+  }
+  return WN.near;
+}
+/* other kanji that really have this reading (ON readings and KUN readings without okurigana only) */
+let KRDX = null;
+function wnAlsoK(v, x){
+  if (!KRDX) {
+    KRDX = {}; const add = (r, y) => { const a = KRDX[r] = KRDX[r] || []; if (!a.includes(y)) a.push(y); };
+    KJ.forEach(y => {
+      if (y.n) y.n.r.forEach(g => { if (g.t === 'on') add(kata2hira(g.b), y); else if (!/[.\-]/.test(g.b)) add(g.b, y); });
+      else { y.on.forEach(o => add(kata2hira(o), y)); y.kun.forEach(o => { if (!/[.\-]/.test(o)) add(o, y); }); }
+    });
+  }
+  const L = (KRDX[v] || []).filter(y => y !== x).slice(0, 2);
+  return L.length ? ` ${WN.alsoK}: ${L.map(y => `<span lang="ja">${y.k}</span> (${wnM(y.m)})`).join(', ')}.` : '';
+}
+/* a reading offered for "how is 生 read in this word?" (v = the option, s = the right reading in this word) */
+function wnKRead(v, x, s, src){
+  const own = x.n ? x.n.r.filter(g => kRd(g) === v) : [];
+  if (own.length) { const g = own[0]; return `${wnOpt(v)} → ${WN.own(x.k, g.t === 'on' ? 'ON' : 'KUN')}: <span lang="ja">${wnRd(g)}</span>, ${WN.notHere}.${wnEx(g.ex[0], x.k)}`; }
+  if (src && src.y) {
+    const y = src.y, g = src.g;
+    return g ? `${wnOpt(v)} → ${WN.other(y.k, wnM(y.m), g.t === 'on' ? 'ON' : 'KUN')}: <span lang="ja">${wnRd(g)}</span>.${wnEx(g.ex[0], y.k)}`
+             : `${wnOpt(v)} → ${WN.other(y.k, wnM(y.m), 'ON')}.`;
+  }
+  return wnTrap(v, s, wnAlsoK(v, x));
+}
+/* every reading of every word in the notebook (kanji words, 中級 words, picture dictionary) */
+let READW = null;
+function wnReadW(){
+  if (READW) return READW;
+  READW = {}; const seen = new Set();
+  const add = (r, h, tr, p) => { const key = p + '|' + r; if (!r || !p || seen.has(key)) return; seen.add(key); (READW[r] = READW[r] || []).push({h, tr, p}); };
+  const rd = h => h.replace(/<ruby>([\s\S]*?)<rt>([\s\S]*?)<\/rt><\/ruby>/g, '$2').replace(/<[^>]+>/g, '');
+  KJ.forEach(x => x.w.forEach(w => add(w.r, w.h, w.tr, w.p)));
+  vocPool().forEach(v => add(rd(v.h), v.h, v.tr, v.p));
+  D.dk.w.forEach(a => add(a[2].replace(/\[([^|\]]+)\|([^\]]+)\]/g, '$2'), dkRb(a[2]), a[4], a[2].replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1')));
+  return READW;
+}
+/* a reading offered for "how is this word read?" (r = right reading, p = the word asked) */
+function wnWord(v, r, p){
+  const L = (wnReadW()[v] || []).filter(o => o.p !== p).slice(0, 2);
+  if (L.length) return `${wnOpt(v)} → ${WN.wordR}: ${L.map(o => `<span class="jp">${o.h}</span> = ${esc(o.tr)}`).join(' · ')}`;
+  return wnTrap(v, r);
+}
+const wnWordOpts = (opts, r, p) => opts.map(o => o.ok ? o : Object.assign({}, o, {why:wnWord(o.t, r, p)}));
+const wnMeanW = (tr, h) => `“${esc(tr)}” → ${WN.meanW(`<span class="jp">${h}</span>`)}`;
 /* "how is 生 read in 学生?" — the wrong options are first the kanji's own other readings */
 function kInWordQ(x, pool){
   const ok = new Set(kQw(x)), fit = g => g.ex.slice(0, 2).filter(w => ok.has(w) && kSurf(w, x.k));
@@ -1471,13 +1540,13 @@ function kInWordQ(x, pool){
   if (!gs.length) return null;
   const g = gs[0], w = shuffle(fit(g))[0], s = kSurf(w, x.k);
   const used = new Set([s, kRd(g)]), dis = [];
-  const take = v => { if (v && dis.length < 3 && !used.has(v)) { used.add(v); dis.push(v); } };
-  for (const g2 of shuffle(x.n.r.filter(o => o !== g))) take(kRd(g2));
-  if (dis.length < 3) for (const v of nearMiss(s)) { take(v); break; }
-  const far = shuffle(pool.filter(y => y !== x).flatMap(y => y.n ? y.n.r.map(kRd) : y.on.map(o => kata2hira(o))));
-  for (const v of far) if (Math.abs(v.length - s.length) <= 1) take(v);
-  for (const v of far) take(v);
-  return {x, type:'k2', g, w, s, opts: shuffle([{t:`<span lang="ja">${esc(s)}</span>`, ok:true}].concat(dis.map(d => ({t:`<span lang="ja">${esc(d)}</span>`, ok:false}))))};
+  const take = (v, src) => { if (v && dis.length < 3 && !used.has(v)) { used.add(v); dis.push({v, src}); } };
+  for (const g2 of shuffle(x.n.r.filter(o => o !== g))) take(kRd(g2), null);
+  if (dis.length < 3) for (const v of nearMiss(s)) { take(v, null); break; }
+  const far = shuffle(pool.filter(y => y !== x).flatMap(y => y.n ? y.n.r.map(g3 => ({v:kRd(g3), y, g:g3})) : y.on.map(o => ({v:kata2hira(o), y, g:null}))));
+  for (const o of far) if (Math.abs(o.v.length - s.length) <= 1) take(o.v, o);
+  for (const o of far) take(o.v, o);
+  return {x, type:'k2', g, w, s, opts: shuffle([{t:`<span lang="ja">${esc(s)}</span>`, ok:true}].concat(dis.map(d => ({t:`<span lang="ja">${esc(d.v)}</span>`, ok:false, why:wnKRead(d.v, x, s, d.src)}))))};
 }
 /* "what does 生まれる mean?" — some wrong options come from the same kanji's other words */
 function kWordMeanQ(x, pool){
@@ -1489,7 +1558,7 @@ function kWordMeanQ(x, pool){
   shuffle(x.w).forEach(o => { if (picks.length < 2) tryAdd(o); });
   shuffle(pool.filter(y => y !== x && y.lv === x.lv).flatMap(y => y.w)).forEach(tryAdd);
   shuffle(pool.flatMap(y => y.w)).forEach(tryAdd);
-  return {x, type:'m2', w, opts: shuffle([{t:esc(w.tr), ok:true}].concat(picks.map(o => ({t:esc(o.tr), ok:false}))))};
+  return {x, type:'m2', w, opts: shuffle([{t:esc(w.tr), ok:true}].concat(picks.map(o => ({t:esc(o.tr), ok:false, why:wnMeanW(o.tr, o.h)}))))};
 }
 const kUword = (p, k) => esc(p).replace(k, `<u class="kq-u">${k}</u>`);
 function kQHead(it){
@@ -1926,7 +1995,7 @@ function meaningOpts(x, pool){
   const others = shuffle(pool.filter(y => y.k !== x.k && !overlap(toks(y.m), xt)));
   const same = others.filter(y => y.lv === x.lv);
   const picks = []; for (const y of same.concat(others)) { if (picks.length === 3) break; if (!picks.some(p => overlap(toks(p.m), toks(y.m)))) picks.push(y); }
-  return shuffle([{t:esc(x.m), ok:true}].concat(picks.map(y => ({t:esc(y.m), ok:false}))));
+  return shuffle([{t:esc(x.m), ok:true}].concat(picks.map(y => ({t:esc(y.m), ok:false, why:`“${esc(y.m)}” → ${WN.meanK(`<span lang="ja">${y.k}</span>`)}`}))));
 }
 /* reading options for a word: two JLPT-style near misses (しょう／しょ, っ, ゛) + real readings of similar length */
 function wordReadOpts(r, near, far){
@@ -1943,7 +2012,7 @@ function makeKanjiQ(x, pool, forced){
   const qw = kQw(x), w = qw[Math.floor(Math.random()*qw.length)];
   const near = shuffle(x.w.filter(o => o.r !== w.r && Math.abs(o.r.length - w.r.length) <= 2).map(o => o.r));
   const far = shuffle(pool.flatMap(y => y.w.map(o => o.r)).filter(r => Math.abs(r.length - w.r.length) <= 1));
-  return {x, type, w, opts: wordReadOpts(w.r, near, far)};
+  return {x, type, w, opts: wnWordOpts(wordReadOpts(w.r, near, far), w.r, w.p)};
 }
 const kindLabel = k => k === 'on' ? '<b>ON</b> (Çince kökenli)' : '<b>KUN</b> (Japonca)';
 const qMean = t => `<div class="qmean">(${esc(t)})</div>`;
@@ -1990,7 +2059,7 @@ function studyKanji(){
     if (o.ok) KQ.right++; else KQ.wrong.push(x.k);
     $$('.opt').forEach((el,i) => { el.disabled = true; if (it.opts[i].ok) el.classList.add('right'); else if (el === b) el.classList.add('wrong'); });
     $('#kqfb').innerHTML = `<div class="fb ${o.ok?'good':'bad'}"><b>${o.ok?'Doğru.':'Yanlış.'}</b> ${it.type === 'r' ? `<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)} ·` : it.type === 'k2' || it.type === 'm2' ? kFbWord(it) : ''} <span style="font-family:var(--f-kan);font-weight:600;font-size:21px">${x.k}</span> = ${esc(x.m)}
-        · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}</div>
+        · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}${o.ok ? '' : wnLine(o.why)}</div>
       <div class="row" style="margin-top:12px"><button type="button" class="btn" id="kqopen">Kanjiyi aç: ${x.k}</button><button type="button" class="btn primary" id="kqnext" style="margin-left:auto">${KQ.i+1 < KQ.list.length ? 'Sonraki soru' : 'Sonucu gör'}</button></div>`;
     $('#kqopen').onclick = () => openKanji(x.k, null);
     $('#kqnext').onclick = () => { KQ.i++; KQ.answered = false; studyKanji(); };
@@ -2007,16 +2076,21 @@ function readingQ(x, pool){
   const src = kind === 'on' ? x.on : x.kun;
   const ans = src[Math.floor(Math.random() * src.length)];
   const used = new Set([normR(ans)]), dis = [];
-  const take = (v, max) => { const n = normR(v); if (dis.length < max && !used.has(n) && !mine.has(n)) { used.add(n); dis.push(v); } };
-  if (kind === 'on') for (const v of nearMiss(kata2hira(ans))) take(hira2kata(v), 1);   // one JLPT-style near miss (ショウ／ショ)
+  const take = (v, max, y) => { const n = normR(v); if (dis.length < max && !used.has(n) && !mine.has(n)) { used.add(n); dis.push({v, y}); } };
+  if (kind === 'on') for (const v of nearMiss(kata2hira(ans))) take(hira2kata(v), 1, null);   // one JLPT-style near miss (ショウ／ショ)
   const L = normR(ans).length, oku = ans.includes('.');
-  const pick = shuffle(pool.filter(y => y.k !== x.k).flatMap(y => kind === 'on' ? y.on : y.kun));
+  const pick = shuffle(pool.filter(y => y.k !== x.k).flatMap(y => (kind === 'on' ? y.on : y.kun).map(v => ({v, y}))));
   const near = v => Math.abs(normR(v).length - L) <= 1;
-  for (const v of pick) if (near(v) && v.includes('.') === oku) take(v, 3);   // same shape: with/without okurigana
-  for (const v of pick) if (near(v)) take(v, 3);
-  for (const v of pick) take(v, 3);
+  for (const o of pick) if (near(o.v) && o.v.includes('.') === oku) take(o.v, 3, o.y);   // same shape: with/without okurigana
+  for (const o of pick) if (near(o.v)) take(o.v, 3, o.y);
+  for (const o of pick) take(o.v, 3, o.y);
   const fmt = r => kind === 'on' ? '<span lang="ja">' + esc(kata2hira(r)) + '</span>' : '<span lang="ja">' + kunHtml(r) + '</span>';
-  return {kind, ans, opts: shuffle([{t:fmt(ans), ok:true}].concat(dis.map(d => ({t:fmt(d), ok:false}))))};
+  const why = d => {
+    if (!d.y) return wnTrap(kata2hira(d.v), kata2hira(ans), wnAlsoK(kata2hira(d.v), x));
+    const g = d.y.n && d.y.n.r.find(o => o.b === d.v);
+    return `${wnOpt(kind === 'on' ? kata2hira(d.v) : d.v.replace('.', ''))} → ${WN.other(d.y.k, wnM(d.y.m), kind === 'on' ? 'ON' : 'KUN')}: <span lang="ja">${kind === 'on' ? esc(d.v) : kunHtml(d.v)}</span>.${g ? wnEx(g.ex[0], d.y.k) : ''}`;
+  };
+  return {kind, ans, opts: shuffle([{t:fmt(ans), ok:true}].concat(dis.map(d => ({t:fmt(d.v), ok:false, why:why(d)}))))};
 }
 function rkNew(){
   const pool = KJ.filter(x => RK.lv.has(x.lv));
@@ -2028,7 +2102,7 @@ function rkNew(){
 function rkOpts(q, ans, step){
   return `<div class="opts">${q.map((o, i) => {
     const cls = ans == null ? '' : o.ok ? 'right' : (ans === i ? 'wrong' : '');
-    return `<button type="button" class="opt ${cls}" data-rk="${step}:${i}" ${ans == null ? '' : 'disabled'}><span class="n">${i+1}</span><span>${o.t}</span></button>`; }).join('')}</div>`;
+    return `<button type="button" class="opt ${cls}" data-rk="${step}:${i}" ${ans == null ? '' : 'disabled'}><span class="n">${i+1}</span><span>${o.t}</span></button>`; }).join('')}</div>` + (ans != null && !q[ans].ok ? wnLine(q[ans].why) : '');
 }
 function rkAnswer(step, i){
   if (step !== RK.step) return;
@@ -2108,7 +2182,7 @@ function mxPM(){
   const picks = []; for (const q of others) { if (picks.length === 3) break; if (!picks.some(o => ovl(tokT(o.m), tokT(q.m)))) picks.push(q); }
   if (picks.length < 3) return null;
   return {key:'m' + p.id + c.i, label:'Kalıbın anlamı', prompt:`<div class="small muted">Vurgulu kısım ne anlama geliyor?</div><div class="qt jp">${c.e[0]}</div>`,
-    opts:shuffle([{t:esc(p.m), ok:true}].concat(picks.map(q => ({t:esc(q.m), ok:false})))), fb:`<span class="jp">${p.t}</span> = ${esc(p.m)}<br>${esc(c.e[1])}`, rel:p.id};
+    opts:shuffle([{t:esc(p.m), ok:true}].concat(picks.map(q => ({t:esc(q.m), ok:false, why:`“${esc(q.m)}” → ${WN.pat(`<span class="jp">${q.t}</span>`)}`})))), fb:`<span class="jp">${p.t}</span> = ${esc(p.m)}<br>${esc(c.e[1])}`, rel:p.id};
 }
 function mxTR(){
   const all = D.patterns.flatMap(p => p.ex.map((e, i) => ({p, e, i, j:plainJ(e[0])})));
@@ -2121,7 +2195,7 @@ function mxTR(){
     used.add(o.j); dis.push(o); }
   if (dis.length < 3) return null;
   return {key:'t' + c.p.id + c.i, label:'Çeviri', prompt:`<div class="small muted">Bu cümlenin Japoncası hangisi?</div><div class="qt">${esc(c.e[1])}</div>`,
-    opts:shuffle([{t:noMark(c.e[0]), ok:true, jp:1}].concat(dis.map(o => ({t:noMark(o.e[0]), ok:false, jp:1})))), fb:`<span class="jp">${c.e[0]}</span>`, rel:c.p.id};
+    opts:shuffle([{t:noMark(c.e[0]), ok:true, jp:1}].concat(dis.map(o => ({t:noMark(o.e[0]), ok:false, jp:1, why:WN.sent(esc(o.e[1]))})))), fb:`<span class="jp">${c.e[0]}</span>`, rel:c.p.id};
 }
 function mxVoc(rev){
   const pool = vocPool().filter(v => MX.lv.has(v.lv));
@@ -2136,11 +2210,11 @@ function mxVoc(rev){
     const r = rd(v.h); if (!r || RE_KJ.test(r)) return null;
     const others = shuffle(pool.filter(o => o.p !== v.p).map(o => rd(o.h)).filter(o => !RE_KJ.test(o)));
     return {key:'v' + v.p, label:'Kelime okunuşu', prompt:`<div class="small muted">Bu kelime nasıl okunur?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(v.p)}</u></div>${qMean(v.tr)}`,
-      opts:wordReadOpts(r, others.filter(o => Math.abs(o.length - r.length) <= 1), others).map(o => ({t:o.t, ok:o.ok, jp:1})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
+      opts:wnWordOpts(wordReadOpts(r, others.filter(o => Math.abs(o.length - r.length) <= 1), others), r, v.p).map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
   }
   return rev
-    ? {key:'v' + v.p, label:'Türkçe → kelime', prompt:`<div class="small muted">Bu anlamdaki Japonca kelime hangisi?</div><div class="qt">${esc(v.tr)}</div>`, opts:items.map(o => ({t:o.w.h, ok:o.ok, jp:1})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`}
-    : {key:'v' + v.p, label:'Kelime → Türkçe', prompt:`<div class="small muted">Bu kelimenin anlamı ne?</div><div class="qw jp" lang="ja">${v.h}</div>`, opts:items.map(o => ({t:esc(o.w.tr), ok:o.ok})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
+    ? {key:'v' + v.p, label:'Türkçe → kelime', prompt:`<div class="small muted">Bu anlamdaki Japonca kelime hangisi?</div><div class="qt">${esc(v.tr)}</div>`, opts:items.map(o => ({t:o.w.h, ok:o.ok, jp:1, why:o.ok ? '' : `<span class="jp">${o.w.h}</span> = ${esc(o.w.tr)}`})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`}
+    : {key:'v' + v.p, label:'Kelime → Türkçe', prompt:`<div class="small muted">Bu kelimenin anlamı ne?</div><div class="qw jp" lang="ja">${v.h}</div>`, opts:items.map(o => ({t:esc(o.w.tr), ok:o.ok, why:o.ok ? '' : wnMeanW(o.w.tr, o.w.h)})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
 }
 function mxKanji(type){
   const lvs = KLV.filter(l => MX.lv.has(l)); if (!lvs.length) return null;
@@ -2148,10 +2222,10 @@ function mxKanji(type){
   const x = pick1(pool.filter(y => !MX.recent.includes('k' + type + y.k)).concat([])) || pick1(pool);
   const it = makeKanjiQ(x, pool, type);
   const info = `<span class="rk-k2" lang="ja">${x.k}</span> = ${esc(x.m)} · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}`;
-  if (it.type === 'k2') return {key:'kk' + x.k + it.w.p, label:'Kanji okunuşu', prompt:kQHead(it), opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1})), fb:kFbWord(it) + '<br>' + info, kanji:x.k};
+  if (it.type === 'k2') return {key:'kk' + x.k + it.w.p, label:'Kanji okunuşu', prompt:kQHead(it), opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:kFbWord(it) + '<br>' + info, kanji:x.k};
   return type === 'k'
-    ? {key:'kk' + x.k, label:'Kanji okunuşu', prompt:`<div class="small muted">Bu kanjinin ${kindLabel(it.kind)} okunuşlarından biri hangisi?</div><div class="qk" lang="ja">${x.k}</div>${qMean(x.m)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1})), fb:info, kanji:x.k}
-    : {key:'kr' + x.k + it.w.p, label:'Kelime okunuşu', prompt:`<div class="small muted">Altı çizili kelime nasıl okunur?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>${qMean(it.w.tr)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1})), fb:`<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)}<br>${info}`, kanji:x.k};
+    ? {key:'kk' + x.k, label:'Kanji okunuşu', prompt:`<div class="small muted">Bu kanjinin ${kindLabel(it.kind)} okunuşlarından biri hangisi?</div><div class="qk" lang="ja">${x.k}</div>${qMean(x.m)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:info, kanji:x.k}
+    : {key:'kr' + x.k + it.w.p, label:'Kelime okunuşu', prompt:`<div class="small muted">Altı çizili kelime nasıl okunur?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>${qMean(it.w.tr)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)}<br>${info}`, kanji:x.k};
 }
 function mxConj(){
   for (let t = 0; t < 40; t++) {
@@ -2197,7 +2271,7 @@ function studyMix(keepFocus){
     <div class="rk-top"><span class="eyebrow">${q ? esc(q.label) : ''}</span><div class="rk-score" aria-live="polite"><span><b>${MX.right}</b> / ${MX.total} doğru</span><span>seri <b>${MX.streak}</b></span>${MX.best > 1 ? `<span>en uzun ${MX.best}</span>` : ''}</div></div>
     ${q ? `${q.prompt}
     <div class="opts">${q.opts.map((o, i) => `<button type="button" class="opt ${done ? (o.ok ? 'right' : (i === MX.ans ? 'wrong' : '')) : ''}" data-mx="${i}" ${done ? 'disabled' : ''}><span class="n">${i+1}</span><span${o.jp ? ' class="jp"' : ''}>${o.t}</span></button>`).join('')}</div>
-    ${done ? `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? 'Doğru.' : 'Yanlış.'}</b> ${q.fb}</div>
+    ${done ? `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? 'Doğru.' : 'Yanlış.'}</b> ${q.fb}${ok ? '' : wnLine(q.opts[MX.ans].why)}</div>
       <div class="row" style="margin-top:12px">${q.rel && P[q.rel] ? `<a class="btn qrel" href="#p.${q.rel}">Kalıp: ${P[q.rel].t}</a>` : ''}${q.kanji ? `<button type="button" class="btn" id="mxk">Kanjiyi aç</button>` : ''}
         <button type="button" class="btn primary" id="mxnext" style="margin-left:auto">Sonraki soru →</button></div>` : ''}`
       : '<div class="empty">Bu seçimle soru üretilemedi. Bir soru türü ya da seviye daha aç.</div>'}
@@ -3335,6 +3409,75 @@ const kMini = x => `<ul class="kn-mini">${x.n.r.map(g => { const w = g.ex[0]; re
 const kQw = x => { const src = x.n ? [...x.n.r.flatMap(g => g.ex.slice(0, 2)), ...x.n.a] : x.w; const u = src.filter(w => x.w.filter(o => o.p === w.p).length === 1); return u.length ? u : x.w; };
 const kSurf = (w, k) => { const m = w.h.match(new RegExp('<ruby>' + k + '<rt>([^<]*)</rt>')); return m ? m[1] : null; };
 const kRd = g => g.t === 'on' ? kata2hira(g.b) : g.b.split('.')[0];
+
+/* ---------- wrong options: "you chose …" — what that option actually is ---------- */
+const WN = {chose:'You chose', own:(k, t) => `another ${t} reading of ${k}`, notHere:'but not the one used in this word', other:(k, m, t) => `${t} reading of ${k} (${m})`, ex:'Example', trap:'a trap', right:'Right reading',
+  long:'long vowel う difference', small:'small っ difference', dak:'dakuten ゛ difference', near:'similar sound', alsoK:'Other kanji with this reading', wordR:'a word read this way',
+  meanW:h => `the meaning of ${h}`, meanK:k => `the meaning of the kanji ${k}`, sent:t => `that sentence means “${t}”`, pat:p => `the meaning of ${p}`};
+const wnOpt = v => `<b lang="ja">${esc(v)}</b>`;
+const wnM = m => esc(String(m || '').split(/[;；]/)[0].trim());
+const wnEx = (w, k) => w ? ` ${WN.ex}: <span class="jp">${k ? kxHL(w.h, k) : w.h}</span> = ${esc(w.tr)}` : '';
+const wnLine = why => why ? `<div class="whyno">${WN.chose}: ${why}</div>` : '';
+const wnRd = g => g.t === 'on' ? esc(g.b) : kunHtml(g.b);
+const wnTrap = (v, r, extra) => `${wnOpt(v)} → ${WN.trap} (${trapKind(v, r)}). ${WN.right}: <span lang="ja">${esc(r)}</span>.${extra || ''}`;
+/* how a trap differs from the right reading: しょう／しょ, っ, ゛ */
+function trapKind(v, r){
+  if (Math.abs(v.length - r.length) === 1) {
+    const [L, S] = v.length > r.length ? [v, r] : [r, v];
+    for (let i = 0; i < L.length; i++) if (L[i] === 'う' && L.slice(0, i) + L.slice(i + 1) === S) return WN.long;
+  }
+  if (v.length === r.length) {
+    const d = []; for (let i = 0; i < v.length; i++) if (v[i] !== r[i]) d.push(i);
+    if (d.length === 1) { const a = v[d[0]], b = r[d[0]];
+      if (a === 'っ' || b === 'っ') return WN.small;
+      if (DAK[a] === b || DAK[b] === a) return WN.dak; }
+  }
+  return WN.near;
+}
+/* other kanji that really have this reading (ON readings and KUN readings without okurigana only) */
+let KRDX = null;
+function wnAlsoK(v, x){
+  if (!KRDX) {
+    KRDX = {}; const add = (r, y) => { const a = KRDX[r] = KRDX[r] || []; if (!a.includes(y)) a.push(y); };
+    KJ.forEach(y => {
+      if (y.n) y.n.r.forEach(g => { if (g.t === 'on') add(kata2hira(g.b), y); else if (!/[.\-]/.test(g.b)) add(g.b, y); });
+      else { y.on.forEach(o => add(kata2hira(o), y)); y.kun.forEach(o => { if (!/[.\-]/.test(o)) add(o, y); }); }
+    });
+  }
+  const L = (KRDX[v] || []).filter(y => y !== x).slice(0, 2);
+  return L.length ? ` ${WN.alsoK}: ${L.map(y => `<span lang="ja">${y.k}</span> (${wnM(y.m)})`).join(', ')}.` : '';
+}
+/* a reading offered for "how is 生 read in this word?" (v = the option, s = the right reading in this word) */
+function wnKRead(v, x, s, src){
+  const own = x.n ? x.n.r.filter(g => kRd(g) === v) : [];
+  if (own.length) { const g = own[0]; return `${wnOpt(v)} → ${WN.own(x.k, g.t === 'on' ? 'ON' : 'KUN')}: <span lang="ja">${wnRd(g)}</span>, ${WN.notHere}.${wnEx(g.ex[0], x.k)}`; }
+  if (src && src.y) {
+    const y = src.y, g = src.g;
+    return g ? `${wnOpt(v)} → ${WN.other(y.k, wnM(y.m), g.t === 'on' ? 'ON' : 'KUN')}: <span lang="ja">${wnRd(g)}</span>.${wnEx(g.ex[0], y.k)}`
+             : `${wnOpt(v)} → ${WN.other(y.k, wnM(y.m), 'ON')}.`;
+  }
+  return wnTrap(v, s, wnAlsoK(v, x));
+}
+/* every reading of every word in the notebook (kanji words, 中級 words, picture dictionary) */
+let READW = null;
+function wnReadW(){
+  if (READW) return READW;
+  READW = {}; const seen = new Set();
+  const add = (r, h, tr, p) => { const key = p + '|' + r; if (!r || !p || seen.has(key)) return; seen.add(key); (READW[r] = READW[r] || []).push({h, tr, p}); };
+  const rd = h => h.replace(/<ruby>([\s\S]*?)<rt>([\s\S]*?)<\/rt><\/ruby>/g, '$2').replace(/<[^>]+>/g, '');
+  KJ.forEach(x => x.w.forEach(w => add(w.r, w.h, w.tr, w.p)));
+  vocPool().forEach(v => add(rd(v.h), v.h, v.tr, v.p));
+  D.dk.w.forEach(a => add(a[2].replace(/\[([^|\]]+)\|([^\]]+)\]/g, '$2'), dkRb(a[2]), a[5], a[2].replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1')));
+  return READW;
+}
+/* a reading offered for "how is this word read?" (r = right reading, p = the word asked) */
+function wnWord(v, r, p){
+  const L = (wnReadW()[v] || []).filter(o => o.p !== p).slice(0, 2);
+  if (L.length) return `${wnOpt(v)} → ${WN.wordR}: ${L.map(o => `<span class="jp">${o.h}</span> = ${esc(o.tr)}`).join(' · ')}`;
+  return wnTrap(v, r);
+}
+const wnWordOpts = (opts, r, p) => opts.map(o => o.ok ? o : Object.assign({}, o, {why:wnWord(o.t, r, p)}));
+const wnMeanW = (tr, h) => `“${esc(tr)}” → ${WN.meanW(`<span class="jp">${h}</span>`)}`;
 /* "how is 生 read in 学生?" — the wrong options are first the kanji's own other readings */
 function kInWordQ(x, pool){
   const ok = new Set(kQw(x)), fit = g => g.ex.slice(0, 2).filter(w => ok.has(w) && kSurf(w, x.k));
@@ -3342,13 +3485,13 @@ function kInWordQ(x, pool){
   if (!gs.length) return null;
   const g = gs[0], w = shuffle(fit(g))[0], s = kSurf(w, x.k);
   const used = new Set([s, kRd(g)]), dis = [];
-  const take = v => { if (v && dis.length < 3 && !used.has(v)) { used.add(v); dis.push(v); } };
-  for (const g2 of shuffle(x.n.r.filter(o => o !== g))) take(kRd(g2));
-  if (dis.length < 3) for (const v of nearMiss(s)) { take(v); break; }
-  const far = shuffle(pool.filter(y => y !== x).flatMap(y => y.n ? y.n.r.map(kRd) : y.on.map(o => kata2hira(o))));
-  for (const v of far) if (Math.abs(v.length - s.length) <= 1) take(v);
-  for (const v of far) take(v);
-  return {x, type:'k2', g, w, s, opts: shuffle([{t:`<span lang="ja">${esc(s)}</span>`, ok:true}].concat(dis.map(d => ({t:`<span lang="ja">${esc(d)}</span>`, ok:false}))))};
+  const take = (v, src) => { if (v && dis.length < 3 && !used.has(v)) { used.add(v); dis.push({v, src}); } };
+  for (const g2 of shuffle(x.n.r.filter(o => o !== g))) take(kRd(g2), null);
+  if (dis.length < 3) for (const v of nearMiss(s)) { take(v, null); break; }
+  const far = shuffle(pool.filter(y => y !== x).flatMap(y => y.n ? y.n.r.map(g3 => ({v:kRd(g3), y, g:g3})) : y.on.map(o => ({v:kata2hira(o), y, g:null}))));
+  for (const o of far) if (Math.abs(o.v.length - s.length) <= 1) take(o.v, o);
+  for (const o of far) take(o.v, o);
+  return {x, type:'k2', g, w, s, opts: shuffle([{t:`<span lang="ja">${esc(s)}</span>`, ok:true}].concat(dis.map(d => ({t:`<span lang="ja">${esc(d.v)}</span>`, ok:false, why:wnKRead(d.v, x, s, d.src)}))))};
 }
 /* "what does 生まれる mean?" — some wrong options come from the same kanji's other words */
 function kWordMeanQ(x, pool){
@@ -3360,7 +3503,7 @@ function kWordMeanQ(x, pool){
   shuffle(x.w).forEach(o => { if (picks.length < 2) tryAdd(o); });
   shuffle(pool.filter(y => y !== x && y.lv === x.lv).flatMap(y => y.w)).forEach(tryAdd);
   shuffle(pool.flatMap(y => y.w)).forEach(tryAdd);
-  return {x, type:'m2', w, opts: shuffle([{t:esc(w.tr), ok:true}].concat(picks.map(o => ({t:esc(o.tr), ok:false}))))};
+  return {x, type:'m2', w, opts: shuffle([{t:esc(w.tr), ok:true}].concat(picks.map(o => ({t:esc(o.tr), ok:false, why:wnMeanW(o.tr, o.h)}))))};
 }
 const kUword = (p, k) => esc(p).replace(k, `<u class="kq-u">${k}</u>`);
 function kQHead(it){
@@ -3797,7 +3940,7 @@ function meaningOpts(x, pool){
   const others = shuffle(pool.filter(y => y.k !== x.k && !overlap(toks(y.m), xt)));
   const same = others.filter(y => y.lv === x.lv);
   const picks = []; for (const y of same.concat(others)) { if (picks.length === 3) break; if (!picks.some(p => overlap(toks(p.m), toks(y.m)))) picks.push(y); }
-  return shuffle([{t:esc(x.m), ok:true}].concat(picks.map(y => ({t:esc(y.m), ok:false}))));
+  return shuffle([{t:esc(x.m), ok:true}].concat(picks.map(y => ({t:esc(y.m), ok:false, why:`“${esc(y.m)}” → ${WN.meanK(`<span lang="ja">${y.k}</span>`)}`}))));
 }
 /* reading options for a word: two JLPT-style near misses (しょう／しょ, っ, ゛) + real readings of similar length */
 function wordReadOpts(r, near, far){
@@ -3814,7 +3957,7 @@ function makeKanjiQ(x, pool, forced){
   const qw = kQw(x), w = qw[Math.floor(Math.random()*qw.length)];
   const near = shuffle(x.w.filter(o => o.r !== w.r && Math.abs(o.r.length - w.r.length) <= 2).map(o => o.r));
   const far = shuffle(pool.flatMap(y => y.w.map(o => o.r)).filter(r => Math.abs(r.length - w.r.length) <= 1));
-  return {x, type, w, opts: wordReadOpts(w.r, near, far)};
+  return {x, type, w, opts: wnWordOpts(wordReadOpts(w.r, near, far), w.r, w.p)};
 }
 const kindLabel = k => k === 'on' ? '<b>ON</b> (from Chinese)' : '<b>KUN</b> (native Japanese)';
 const qMean = t => `<div class="qmean">(${esc(t)})</div>`;
@@ -3861,7 +4004,7 @@ function studyKanji(){
     if (o.ok) KQ.right++; else KQ.wrong.push(x.k);
     $$('.opt').forEach((el,i) => { el.disabled = true; if (it.opts[i].ok) el.classList.add('right'); else if (el === b) el.classList.add('wrong'); });
     $('#kqfb').innerHTML = `<div class="fb ${o.ok?'good':'bad'}"><b>${o.ok?'Correct.':'Wrong.'}</b> ${it.type === 'r' ? `<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)} ·` : it.type === 'k2' || it.type === 'm2' ? kFbWord(it) : ''} <span style="font-family:var(--f-kan);font-weight:600;font-size:21px">${x.k}</span> = ${esc(x.m)}
-        · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}</div>
+        · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}${o.ok ? '' : wnLine(o.why)}</div>
       <div class="row" style="margin-top:12px"><button type="button" class="btn" id="kqopen">Open the kanji: ${x.k}</button><button type="button" class="btn primary" id="kqnext" style="margin-left:auto">${KQ.i+1 < KQ.list.length ? 'Next question' : 'See the result'}</button></div>`;
     $('#kqopen').onclick = () => openKanji(x.k, null);
     $('#kqnext').onclick = () => { KQ.i++; KQ.answered = false; studyKanji(); };
@@ -3878,16 +4021,21 @@ function readingQ(x, pool){
   const src = kind === 'on' ? x.on : x.kun;
   const ans = src[Math.floor(Math.random() * src.length)];
   const used = new Set([normR(ans)]), dis = [];
-  const take = (v, max) => { const n = normR(v); if (dis.length < max && !used.has(n) && !mine.has(n)) { used.add(n); dis.push(v); } };
-  if (kind === 'on') for (const v of nearMiss(kata2hira(ans))) take(hira2kata(v), 1);   // one JLPT-style near miss (ショウ／ショ)
+  const take = (v, max, y) => { const n = normR(v); if (dis.length < max && !used.has(n) && !mine.has(n)) { used.add(n); dis.push({v, y}); } };
+  if (kind === 'on') for (const v of nearMiss(kata2hira(ans))) take(hira2kata(v), 1, null);   // one JLPT-style near miss (ショウ／ショ)
   const L = normR(ans).length, oku = ans.includes('.');
-  const pick = shuffle(pool.filter(y => y.k !== x.k).flatMap(y => kind === 'on' ? y.on : y.kun));
+  const pick = shuffle(pool.filter(y => y.k !== x.k).flatMap(y => (kind === 'on' ? y.on : y.kun).map(v => ({v, y}))));
   const near = v => Math.abs(normR(v).length - L) <= 1;
-  for (const v of pick) if (near(v) && v.includes('.') === oku) take(v, 3);   // same shape: with/without okurigana
-  for (const v of pick) if (near(v)) take(v, 3);
-  for (const v of pick) take(v, 3);
+  for (const o of pick) if (near(o.v) && o.v.includes('.') === oku) take(o.v, 3, o.y);   // same shape: with/without okurigana
+  for (const o of pick) if (near(o.v)) take(o.v, 3, o.y);
+  for (const o of pick) take(o.v, 3, o.y);
   const fmt = r => kind === 'on' ? '<span lang="ja">' + esc(kata2hira(r)) + '</span>' : '<span lang="ja">' + kunHtml(r) + '</span>';
-  return {kind, ans, opts: shuffle([{t:fmt(ans), ok:true}].concat(dis.map(d => ({t:fmt(d), ok:false}))))};
+  const why = d => {
+    if (!d.y) return wnTrap(kata2hira(d.v), kata2hira(ans), wnAlsoK(kata2hira(d.v), x));
+    const g = d.y.n && d.y.n.r.find(o => o.b === d.v);
+    return `${wnOpt(kind === 'on' ? kata2hira(d.v) : d.v.replace('.', ''))} → ${WN.other(d.y.k, wnM(d.y.m), kind === 'on' ? 'ON' : 'KUN')}: <span lang="ja">${kind === 'on' ? esc(d.v) : kunHtml(d.v)}</span>.${g ? wnEx(g.ex[0], d.y.k) : ''}`;
+  };
+  return {kind, ans, opts: shuffle([{t:fmt(ans), ok:true}].concat(dis.map(d => ({t:fmt(d.v), ok:false, why:why(d)}))))};
 }
 function rkNew(){
   const pool = KJ.filter(x => RK.lv.has(x.lv));
@@ -3899,7 +4047,7 @@ function rkNew(){
 function rkOpts(q, ans, step){
   return `<div class="opts">${q.map((o, i) => {
     const cls = ans == null ? '' : o.ok ? 'right' : (ans === i ? 'wrong' : '');
-    return `<button type="button" class="opt ${cls}" data-rk="${step}:${i}" ${ans == null ? '' : 'disabled'}><span class="n">${i+1}</span><span>${o.t}</span></button>`; }).join('')}</div>`;
+    return `<button type="button" class="opt ${cls}" data-rk="${step}:${i}" ${ans == null ? '' : 'disabled'}><span class="n">${i+1}</span><span>${o.t}</span></button>`; }).join('')}</div>` + (ans != null && !q[ans].ok ? wnLine(q[ans].why) : '');
 }
 function rkAnswer(step, i){
   if (step !== RK.step) return;
@@ -3979,7 +4127,7 @@ function mxPM(){
   const picks = []; for (const q of others) { if (picks.length === 3) break; if (!picks.some(o => ovl(tokT(o.m), tokT(q.m)))) picks.push(q); }
   if (picks.length < 3) return null;
   return {key:'m' + p.id + c.i, label:'Pattern meaning', prompt:`<div class="small muted">What does the highlighted part mean?</div><div class="qt jp">${c.e[0]}</div>`,
-    opts:shuffle([{t:esc(p.m), ok:true}].concat(picks.map(q => ({t:esc(q.m), ok:false})))), fb:`<span class="jp">${p.t}</span> = ${esc(p.m)}<br>${esc(c.e[1])}`, rel:p.id};
+    opts:shuffle([{t:esc(p.m), ok:true}].concat(picks.map(q => ({t:esc(q.m), ok:false, why:`“${esc(q.m)}” → ${WN.pat(`<span class="jp">${q.t}</span>`)}`})))), fb:`<span class="jp">${p.t}</span> = ${esc(p.m)}<br>${esc(c.e[1])}`, rel:p.id};
 }
 function mxTR(){
   const all = D.patterns.flatMap(p => p.ex.map((e, i) => ({p, e, i, j:plainJ(e[0])})));
@@ -3992,7 +4140,7 @@ function mxTR(){
     used.add(o.j); dis.push(o); }
   if (dis.length < 3) return null;
   return {key:'t' + c.p.id + c.i, label:'Translation', prompt:`<div class="small muted">Which is the Japanese for this sentence?</div><div class="qt">${esc(c.e[1])}</div>`,
-    opts:shuffle([{t:noMark(c.e[0]), ok:true, jp:1}].concat(dis.map(o => ({t:noMark(o.e[0]), ok:false, jp:1})))), fb:`<span class="jp">${c.e[0]}</span>`, rel:c.p.id};
+    opts:shuffle([{t:noMark(c.e[0]), ok:true, jp:1}].concat(dis.map(o => ({t:noMark(o.e[0]), ok:false, jp:1, why:WN.sent(esc(o.e[1]))})))), fb:`<span class="jp">${c.e[0]}</span>`, rel:c.p.id};
 }
 function mxVoc(rev){
   const pool = vocPool().filter(v => MX.lv.has(v.lv));
@@ -4007,11 +4155,11 @@ function mxVoc(rev){
     const r = rd(v.h); if (!r || RE_KJ.test(r)) return null;
     const others = shuffle(pool.filter(o => o.p !== v.p).map(o => rd(o.h)).filter(o => !RE_KJ.test(o)));
     return {key:'v' + v.p, label:'Word reading', prompt:`<div class="small muted">How is this word read?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(v.p)}</u></div>${qMean(v.tr)}`,
-      opts:wordReadOpts(r, others.filter(o => Math.abs(o.length - r.length) <= 1), others).map(o => ({t:o.t, ok:o.ok, jp:1})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
+      opts:wnWordOpts(wordReadOpts(r, others.filter(o => Math.abs(o.length - r.length) <= 1), others), r, v.p).map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
   }
   return rev
-    ? {key:'v' + v.p, label:'English → word', prompt:`<div class="small muted">Which Japanese word has this meaning?</div><div class="qt">${esc(v.tr)}</div>`, opts:items.map(o => ({t:o.w.h, ok:o.ok, jp:1})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`}
-    : {key:'v' + v.p, label:'Word → English', prompt:`<div class="small muted">What does this word mean?</div><div class="qw jp" lang="ja">${v.h}</div>`, opts:items.map(o => ({t:esc(o.w.tr), ok:o.ok})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
+    ? {key:'v' + v.p, label:'English → word', prompt:`<div class="small muted">Which Japanese word has this meaning?</div><div class="qt">${esc(v.tr)}</div>`, opts:items.map(o => ({t:o.w.h, ok:o.ok, jp:1, why:o.ok ? '' : `<span class="jp">${o.w.h}</span> = ${esc(o.w.tr)}`})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`}
+    : {key:'v' + v.p, label:'Word → English', prompt:`<div class="small muted">What does this word mean?</div><div class="qw jp" lang="ja">${v.h}</div>`, opts:items.map(o => ({t:esc(o.w.tr), ok:o.ok, why:o.ok ? '' : wnMeanW(o.w.tr, o.w.h)})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
 }
 function mxKanji(type){
   const lvs = KLV.filter(l => MX.lv.has(l)); if (!lvs.length) return null;
@@ -4019,10 +4167,10 @@ function mxKanji(type){
   const x = pick1(pool.filter(y => !MX.recent.includes('k' + type + y.k)).concat([])) || pick1(pool);
   const it = makeKanjiQ(x, pool, type);
   const info = `<span class="rk-k2" lang="ja">${x.k}</span> = ${esc(x.m)} · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}`;
-  if (it.type === 'k2') return {key:'kk' + x.k + it.w.p, label:'Kanji reading', prompt:kQHead(it), opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1})), fb:kFbWord(it) + '<br>' + info, kanji:x.k};
+  if (it.type === 'k2') return {key:'kk' + x.k + it.w.p, label:'Kanji reading', prompt:kQHead(it), opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:kFbWord(it) + '<br>' + info, kanji:x.k};
   return type === 'k'
-    ? {key:'kk' + x.k, label:'Kanji reading', prompt:`<div class="small muted">This kanji's ${kindLabel(it.kind)} readings — which one is correct?</div><div class="qk" lang="ja">${x.k}</div>${qMean(x.m)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1})), fb:info, kanji:x.k}
-    : {key:'kr' + x.k + it.w.p, label:'Word reading', prompt:`<div class="small muted">How is the underlined word read?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>${qMean(it.w.tr)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1})), fb:`<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)}<br>${info}`, kanji:x.k};
+    ? {key:'kk' + x.k, label:'Kanji reading', prompt:`<div class="small muted">This kanji's ${kindLabel(it.kind)} readings — which one is correct?</div><div class="qk" lang="ja">${x.k}</div>${qMean(x.m)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:info, kanji:x.k}
+    : {key:'kr' + x.k + it.w.p, label:'Word reading', prompt:`<div class="small muted">How is the underlined word read?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>${qMean(it.w.tr)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)}<br>${info}`, kanji:x.k};
 }
 function mxConj(){
   for (let t = 0; t < 40; t++) {
@@ -4068,7 +4216,7 @@ function studyMix(keepFocus){
     <div class="rk-top"><span class="eyebrow">${q ? esc(q.label) : ''}</span><div class="rk-score" aria-live="polite"><span><b>${MX.right}</b> / ${MX.total} correct</span><span>streak <b>${MX.streak}</b></span>${MX.best > 1 ? `<span>longest ${MX.best}</span>` : ''}</div></div>
     ${q ? `${q.prompt}
     <div class="opts">${q.opts.map((o, i) => `<button type="button" class="opt ${done ? (o.ok ? 'right' : (i === MX.ans ? 'wrong' : '')) : ''}" data-mx="${i}" ${done ? 'disabled' : ''}><span class="n">${i+1}</span><span${o.jp ? ' class="jp"' : ''}>${o.t}</span></button>`).join('')}</div>
-    ${done ? `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? 'Correct.' : 'Wrong.'}</b> ${q.fb}</div>
+    ${done ? `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? 'Correct.' : 'Wrong.'}</b> ${q.fb}${ok ? '' : wnLine(q.opts[MX.ans].why)}</div>
       <div class="row" style="margin-top:12px">${q.rel && P[q.rel] ? `<a class="btn qrel" href="#p.${q.rel}">Pattern: ${P[q.rel].t}</a>` : ''}${q.kanji ? `<button type="button" class="btn" id="mxk">Open the kanji</button>` : ''}
         <button type="button" class="btn primary" id="mxnext" style="margin-left:auto">Next question →</button></div>` : ''}`
       : '<div class="empty">No question could be made with this selection. Turn on one more question type or level.</div>'}
@@ -4323,7 +4471,7 @@ route();
     }).catch(function(){});
   }
   try { var ft = document.querySelector('footer.foot'); if (ft) { var vv = document.createElement('div'); vv.className = 'ver';
-    vv.textContent = ((typeof LANG !== 'undefined' && LANG === 'en') ? 'Version: ' : 'Sürüm: ') + '2026-12-03 01:13'; ft.appendChild(vv); } } catch (e) {}
+    vv.textContent = ((typeof LANG !== 'undefined' && LANG === 'en') ? 'Version: ' : 'Sürüm: ') + '2026-12-03 18:08'; ft.appendChild(vv); } } catch (e) {}
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var seen = false; try { seen = localStorage.getItem('a2hs-seen') === '1'; } catch (e) {}
