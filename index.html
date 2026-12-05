@@ -435,8 +435,6 @@ table.jres td:last-child{width:34%;min-width:70px}
 .jp-chip{font-family:var(--f-jp);line-height:2}
 
 /* meaning shown in parentheses under reading questions */
-.qmean{font-size:18px;line-height:1.5;color:var(--ink2);margin:-6px 0 14px}
-.rk .qmean{margin:2px 0 10px}
 
 /* ---- Çekimler (conjugation machine) ---- */
 .cj-pick input{font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--sheet);color:var(--ink)}
@@ -1563,7 +1561,7 @@ function kWordMeanQ(x, pool){
 const kUword = (p, k) => esc(p).replace(k, `<u class="kq-u">${k}</u>`);
 function kQHead(it){
   return it.type === 'k2'
-    ? `<div class="small muted">${KN_T.askK(it.x.k)}</div><div class="qw" lang="ja">${kUword(it.w.p, it.x.k)}</div>${qMean(it.w.tr)}`
+    ? `<div class="small muted">${KN_T.askK(it.x.k)}</div><div class="qw" lang="ja">${kUword(it.w.p, it.x.k)}</div>`
     : `<div class="small muted">${KN_T.askM}</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>`;
 }
 const kFbWord = it => `<span class="jp">${kxHL(it.w.h, it.x.k)}</span> = ${esc(it.w.tr)}` + (it.type === 'k2' ? ` · <span lang="ja">${it.x.k}</span> ${KN_T.here} ${it.g.t === 'on' ? KN_T.on : KN_T.kun}: <b lang="ja">${it.g.t === 'on' ? esc(it.g.b) : kunHtml(it.g.b)}</b>` : '') + ' ·';
@@ -2015,7 +2013,6 @@ function makeKanjiQ(x, pool, forced){
   return {x, type, w, opts: wnWordOpts(wordReadOpts(w.r, near, far), w.r, w.p)};
 }
 const kindLabel = k => k === 'on' ? '<b>ON</b> (Çince kökenli)' : '<b>KUN</b> (Japonca)';
-const qMean = t => `<div class="qmean">(${esc(t)})</div>`;
 function studyKanji(){
   const box = $('#sbody');
   if (!KQ.list) {
@@ -2049,8 +2046,8 @@ function studyKanji(){
   const it = KQ.list[KQ.i], x = it.x;
   box.innerHTML = `<div class="card q quiz"><div class="qn">Soru ${KQ.i+1} / ${KQ.list.length} · doğru ${KQ.right}</div>
     ${it.type === 'k2' || it.type === 'm2' ? kQHead(it) : it.type === 'm' ? `<div class="small muted">Bu kanjinin anlamı hangisi?</div><div class="qk" lang="ja">${x.k}</div>`
-      : it.type === 'k' ? `<div class="small muted">Bu kanjinin ${kindLabel(it.kind)} okunuşlarından biri hangisi?</div><div class="qk" lang="ja">${x.k}</div>${qMean(x.m)}`
-                      : `<div class="small muted">Altı çizili kelime nasıl okunur?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>${qMean(it.w.tr)}`}
+      : it.type === 'k' ? `<div class="small muted">Bu kanjinin ${kindLabel(it.kind)} okunuşlarından biri hangisi?</div><div class="qk" lang="ja">${x.k}</div>`
+                      : `<div class="small muted">Altı çizili kelime nasıl okunur?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>`}
     <div class="opts">${it.opts.map((o,k) => `<button type="button" class="opt" data-ko="${k}"><span class="n">${k+1}</span><span>${o.t}</span></button>`).join('')}</div>
     <div id="kqfb"></div></div>`;
   $$('.opt').forEach(b => b.onclick = () => {
@@ -2120,10 +2117,10 @@ function studyRandom(keepFocus){
   box.innerHTML = `<div class="card q quiz rk">
     <div class="rk-top"><div class="opt-row" style="margin:0"><span class="small muted">Seviye</span>${KLV.map(l => `<button type="button" class="chip" data-rkl="${l}" aria-pressed="${RK.lv.has(l)}">${l}</button>`).join('')}</div>
       <div class="rk-score" aria-live="polite"><span><b>${RK.right}</b> / ${RK.total} doğru</span><span>seri <b>${RK.streak}</b></span>${RK.best > 1 ? `<span>en uzun ${RK.best}</span>` : ''}</div></div>
-    <div class="rk-k"><span class="qk" lang="ja">${x.k}</span>${lvBadge(x.lv)}</div>${qMean(x.m)}
-    <div class="rk-step"><div class="rk-h"><span class="rk-n">1</span><span>${RK.q1.type === 'k2' ? KN_T.askK(x.k) : `Bu kanjinin ${kindLabel(RK.q1.kind)} okunuşlarından biri hangisi?`}</span></div>${RK.q1.type === 'k2' ? `<div class="qw" lang="ja" style="margin:4px 0 0">${kUword(RK.q1.w.p, x.k)}</div>${qMean(RK.q1.w.tr)}` : ''}${rkOpts(RK.q1.opts, RK.a1, 1)}</div>
+    <div class="rk-k"><span class="qk" lang="ja">${x.k}</span>${lvBadge(x.lv)}</div>
+    <div class="rk-step"><div class="rk-h"><span class="rk-n">1</span><span>${RK.q1.type === 'k2' ? KN_T.askK(x.k) : `Bu kanjinin ${kindLabel(RK.q1.kind)} okunuşlarından biri hangisi?`}</span></div>${RK.q1.type === 'k2' ? `<div class="qw" lang="ja" style="margin:4px 0 0">${kUword(RK.q1.w.p, x.k)}</div>` : ''}${rkOpts(RK.q1.opts, RK.a1, 1)}</div>
     ${RK.step >= 2 ? `<div class="rk-step"><div class="rk-h"><span class="rk-n">2</span><span>Bu kelime nasıl okunur?</span></div>
-      <div class="qw" lang="ja" style="margin:4px 0 0"><u style="text-underline-offset:6px">${esc(w.p)}</u></div>${qMean(w.tr)}${rkOpts(RK.q2.opts, RK.a2, 2)}</div>` : ''}
+      <div class="qw" lang="ja" style="margin:4px 0 0"><u style="text-underline-offset:6px">${esc(w.p)}</u></div>${rkOpts(RK.q2.opts, RK.a2, 2)}</div>` : ''}
     ${RK.step === 3 ? `<div class="fb ${ok1 && ok2 ? 'good' : 'bad'}"><b>${ok1 && ok2 ? 'İkisi de doğru.' : ok1 || ok2 ? 'Biri doğru.' : 'İkisi de yanlış.'}</b>
         ${RK.q1.type === 'k2' ? kFbWord(RK.q1) + ' ' : ''}<span class="rk-k2" lang="ja">${x.k}</span> = ${esc(x.m)} · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}</div>
       ${x.n ? kMini(x) : `<ul class="kw" style="margin-top:10px">${x.w.map(w => `<li><span class="jp">${w.h}</span><span class="tr">${esc(w.tr)}</span></li>`).join('')}</ul>`}
@@ -2209,7 +2206,7 @@ function mxVoc(rev){
     const rd = h => h.replace(/<ruby>([\s\S]*?)<rt>([\s\S]*?)<\/rt><\/ruby>/g, '$2').replace(/<[^>]+>/g, '');
     const r = rd(v.h); if (!r || RE_KJ.test(r)) return null;
     const others = shuffle(pool.filter(o => o.p !== v.p).map(o => rd(o.h)).filter(o => !RE_KJ.test(o)));
-    return {key:'v' + v.p, label:'Kelime okunuşu', prompt:`<div class="small muted">Bu kelime nasıl okunur?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(v.p)}</u></div>${qMean(v.tr)}`,
+    return {key:'v' + v.p, label:'Kelime okunuşu', prompt:`<div class="small muted">Bu kelime nasıl okunur?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(v.p)}</u></div>`,
       opts:wnWordOpts(wordReadOpts(r, others.filter(o => Math.abs(o.length - r.length) <= 1), others), r, v.p).map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
   }
   return rev
@@ -2224,8 +2221,8 @@ function mxKanji(type){
   const info = `<span class="rk-k2" lang="ja">${x.k}</span> = ${esc(x.m)} · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}`;
   if (it.type === 'k2') return {key:'kk' + x.k + it.w.p, label:'Kanji okunuşu', prompt:kQHead(it), opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:kFbWord(it) + '<br>' + info, kanji:x.k};
   return type === 'k'
-    ? {key:'kk' + x.k, label:'Kanji okunuşu', prompt:`<div class="small muted">Bu kanjinin ${kindLabel(it.kind)} okunuşlarından biri hangisi?</div><div class="qk" lang="ja">${x.k}</div>${qMean(x.m)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:info, kanji:x.k}
-    : {key:'kr' + x.k + it.w.p, label:'Kelime okunuşu', prompt:`<div class="small muted">Altı çizili kelime nasıl okunur?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>${qMean(it.w.tr)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)}<br>${info}`, kanji:x.k};
+    ? {key:'kk' + x.k, label:'Kanji okunuşu', prompt:`<div class="small muted">Bu kanjinin ${kindLabel(it.kind)} okunuşlarından biri hangisi?</div><div class="qk" lang="ja">${x.k}</div>`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:info, kanji:x.k}
+    : {key:'kr' + x.k + it.w.p, label:'Kelime okunuşu', prompt:`<div class="small muted">Altı çizili kelime nasıl okunur?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)}<br>${info}`, kanji:x.k};
 }
 function mxConj(){
   for (let t = 0; t < 40; t++) {
@@ -3508,7 +3505,7 @@ function kWordMeanQ(x, pool){
 const kUword = (p, k) => esc(p).replace(k, `<u class="kq-u">${k}</u>`);
 function kQHead(it){
   return it.type === 'k2'
-    ? `<div class="small muted">${KN_T.askK(it.x.k)}</div><div class="qw" lang="ja">${kUword(it.w.p, it.x.k)}</div>${qMean(it.w.tr)}`
+    ? `<div class="small muted">${KN_T.askK(it.x.k)}</div><div class="qw" lang="ja">${kUword(it.w.p, it.x.k)}</div>`
     : `<div class="small muted">${KN_T.askM}</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>`;
 }
 const kFbWord = it => `<span class="jp">${kxHL(it.w.h, it.x.k)}</span> = ${esc(it.w.tr)}` + (it.type === 'k2' ? ` · <span lang="ja">${it.x.k}</span> ${KN_T.here} ${it.g.t === 'on' ? KN_T.on : KN_T.kun}: <b lang="ja">${it.g.t === 'on' ? esc(it.g.b) : kunHtml(it.g.b)}</b>` : '') + ' ·';
@@ -3960,7 +3957,6 @@ function makeKanjiQ(x, pool, forced){
   return {x, type, w, opts: wnWordOpts(wordReadOpts(w.r, near, far), w.r, w.p)};
 }
 const kindLabel = k => k === 'on' ? '<b>ON</b> (from Chinese)' : '<b>KUN</b> (native Japanese)';
-const qMean = t => `<div class="qmean">(${esc(t)})</div>`;
 function studyKanji(){
   const box = $('#sbody');
   if (!KQ.list) {
@@ -3994,8 +3990,8 @@ function studyKanji(){
   const it = KQ.list[KQ.i], x = it.x;
   box.innerHTML = `<div class="card q quiz"><div class="qn">Question ${KQ.i+1} / ${KQ.list.length} · correct ${KQ.right}</div>
     ${it.type === 'k2' || it.type === 'm2' ? kQHead(it) : it.type === 'm' ? `<div class="small muted">What does this kanji mean?</div><div class="qk" lang="ja">${x.k}</div>`
-      : it.type === 'k' ? `<div class="small muted">This kanji's ${kindLabel(it.kind)} readings — which one is correct?</div><div class="qk" lang="ja">${x.k}</div>${qMean(x.m)}`
-                      : `<div class="small muted">How is the underlined word read?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>${qMean(it.w.tr)}`}
+      : it.type === 'k' ? `<div class="small muted">This kanji's ${kindLabel(it.kind)} readings — which one is correct?</div><div class="qk" lang="ja">${x.k}</div>`
+                      : `<div class="small muted">How is the underlined word read?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>`}
     <div class="opts">${it.opts.map((o,k) => `<button type="button" class="opt" data-ko="${k}"><span class="n">${k+1}</span><span>${o.t}</span></button>`).join('')}</div>
     <div id="kqfb"></div></div>`;
   $$('.opt').forEach(b => b.onclick = () => {
@@ -4065,10 +4061,10 @@ function studyRandom(keepFocus){
   box.innerHTML = `<div class="card q quiz rk">
     <div class="rk-top"><div class="opt-row" style="margin:0"><span class="small muted">Level</span>${KLV.map(l => `<button type="button" class="chip" data-rkl="${l}" aria-pressed="${RK.lv.has(l)}">${l}</button>`).join('')}</div>
       <div class="rk-score" aria-live="polite"><span><b>${RK.right}</b> / ${RK.total} correct</span><span>streak <b>${RK.streak}</b></span>${RK.best > 1 ? `<span>longest ${RK.best}</span>` : ''}</div></div>
-    <div class="rk-k"><span class="qk" lang="ja">${x.k}</span>${lvBadge(x.lv)}</div>${qMean(x.m)}
-    <div class="rk-step"><div class="rk-h"><span class="rk-n">1</span><span>${RK.q1.type === 'k2' ? KN_T.askK(x.k) : `This kanji's ${kindLabel(RK.q1.kind)} readings — which one is correct?`}</span></div>${RK.q1.type === 'k2' ? `<div class="qw" lang="ja" style="margin:4px 0 0">${kUword(RK.q1.w.p, x.k)}</div>${qMean(RK.q1.w.tr)}` : ''}${rkOpts(RK.q1.opts, RK.a1, 1)}</div>
+    <div class="rk-k"><span class="qk" lang="ja">${x.k}</span>${lvBadge(x.lv)}</div>
+    <div class="rk-step"><div class="rk-h"><span class="rk-n">1</span><span>${RK.q1.type === 'k2' ? KN_T.askK(x.k) : `This kanji's ${kindLabel(RK.q1.kind)} readings — which one is correct?`}</span></div>${RK.q1.type === 'k2' ? `<div class="qw" lang="ja" style="margin:4px 0 0">${kUword(RK.q1.w.p, x.k)}</div>` : ''}${rkOpts(RK.q1.opts, RK.a1, 1)}</div>
     ${RK.step >= 2 ? `<div class="rk-step"><div class="rk-h"><span class="rk-n">2</span><span>How is this word read?</span></div>
-      <div class="qw" lang="ja" style="margin:4px 0 0"><u style="text-underline-offset:6px">${esc(w.p)}</u></div>${qMean(w.tr)}${rkOpts(RK.q2.opts, RK.a2, 2)}</div>` : ''}
+      <div class="qw" lang="ja" style="margin:4px 0 0"><u style="text-underline-offset:6px">${esc(w.p)}</u></div>${rkOpts(RK.q2.opts, RK.a2, 2)}</div>` : ''}
     ${RK.step === 3 ? `<div class="fb ${ok1 && ok2 ? 'good' : 'bad'}"><b>${ok1 && ok2 ? 'Both correct.' : ok1 || ok2 ? 'One correct.' : 'Both wrong.'}</b>
         ${RK.q1.type === 'k2' ? kFbWord(RK.q1) + ' ' : ''}<span class="rk-k2" lang="ja">${x.k}</span> = ${esc(x.m)} · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}</div>
       ${x.n ? kMini(x) : `<ul class="kw" style="margin-top:10px">${x.w.map(w => `<li><span class="jp">${w.h}</span><span class="tr">${esc(w.tr)}</span></li>`).join('')}</ul>`}
@@ -4154,7 +4150,7 @@ function mxVoc(rev){
     const rd = h => h.replace(/<ruby>([\s\S]*?)<rt>([\s\S]*?)<\/rt><\/ruby>/g, '$2').replace(/<[^>]+>/g, '');
     const r = rd(v.h); if (!r || RE_KJ.test(r)) return null;
     const others = shuffle(pool.filter(o => o.p !== v.p).map(o => rd(o.h)).filter(o => !RE_KJ.test(o)));
-    return {key:'v' + v.p, label:'Word reading', prompt:`<div class="small muted">How is this word read?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(v.p)}</u></div>${qMean(v.tr)}`,
+    return {key:'v' + v.p, label:'Word reading', prompt:`<div class="small muted">How is this word read?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(v.p)}</u></div>`,
       opts:wnWordOpts(wordReadOpts(r, others.filter(o => Math.abs(o.length - r.length) <= 1), others), r, v.p).map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${v.h}</span> = ${esc(v.tr)}`};
   }
   return rev
@@ -4169,8 +4165,8 @@ function mxKanji(type){
   const info = `<span class="rk-k2" lang="ja">${x.k}</span> = ${esc(x.m)} · ON ${onHtml(x.on)} · KUN ${x.kun.map(kunHtml).join('、') || '—'}`;
   if (it.type === 'k2') return {key:'kk' + x.k + it.w.p, label:'Kanji reading', prompt:kQHead(it), opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:kFbWord(it) + '<br>' + info, kanji:x.k};
   return type === 'k'
-    ? {key:'kk' + x.k, label:'Kanji reading', prompt:`<div class="small muted">This kanji's ${kindLabel(it.kind)} readings — which one is correct?</div><div class="qk" lang="ja">${x.k}</div>${qMean(x.m)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:info, kanji:x.k}
-    : {key:'kr' + x.k + it.w.p, label:'Word reading', prompt:`<div class="small muted">How is the underlined word read?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>${qMean(it.w.tr)}`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)}<br>${info}`, kanji:x.k};
+    ? {key:'kk' + x.k, label:'Kanji reading', prompt:`<div class="small muted">This kanji's ${kindLabel(it.kind)} readings — which one is correct?</div><div class="qk" lang="ja">${x.k}</div>`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:info, kanji:x.k}
+    : {key:'kr' + x.k + it.w.p, label:'Word reading', prompt:`<div class="small muted">How is the underlined word read?</div><div class="qw" lang="ja"><u style="text-underline-offset:6px">${esc(it.w.p)}</u></div>`, opts:it.opts.map(o => ({t:o.t, ok:o.ok, jp:1, why:o.why})), fb:`<span class="jp">${it.w.h}</span> = ${esc(it.w.tr)}<br>${info}`, kanji:x.k};
 }
 function mxConj(){
   for (let t = 0; t < 40; t++) {
@@ -4471,7 +4467,7 @@ route();
     }).catch(function(){});
   }
   try { var ft = document.querySelector('footer.foot'); if (ft) { var vv = document.createElement('div'); vv.className = 'ver';
-    vv.textContent = ((typeof LANG !== 'undefined' && LANG === 'en') ? 'Version: ' : 'Sürüm: ') + '2026-12-03 18:08'; ft.appendChild(vv); } } catch (e) {}
+    vv.textContent = ((typeof LANG !== 'undefined' && LANG === 'en') ? 'Version: ' : 'Sürüm: ') + '2026-12-05 22:19'; ft.appendChild(vv); } } catch (e) {}
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var seen = false; try { seen = localStorage.getItem('a2hs-seen') === '1'; } catch (e) {}
