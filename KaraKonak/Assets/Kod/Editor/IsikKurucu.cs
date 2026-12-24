@@ -8,13 +8,13 @@ using UnityEngine.Rendering.HighDefinition;
 namespace KaraKonak.Kurucu
 {
     // Lambalar, mumlar, pencereden giren ay isigi, sis, gokyuzu, yansimalar ve aynalar.
-    // Butun isik degerleri gercek birimdedir (kandela / luks); kameranin pozu sabit: EV 5.
+    // Butun isik degerleri gercek birimdedir (kandela / luks); kameranin pozu sabit (EV 2.6): mum isiginin rahat gorundugu, karanligin karanlik kaldigi deger.
     public class IsikKurucu
     {
         readonly SahneKurucu.Veri v; readonly MalzemeKurucu mal; readonly Transform kok;
         public int lamba, mum, pencere, sonda, ayna; public Light ay; public Volume hacim;
 
-        static readonly Color Akkor = new Color(1f, 0.70f, 0.42f), MumRengi = new Color(1f, 0.60f, 0.28f), AtesRengi = new Color(1f, 0.47f, 0.17f), AyRengi = new Color(0.60f, 0.74f, 1f);
+        static readonly Color Akkor = new Color(1f, 0.79f, 0.56f), MumRengi = new Color(1f, 0.66f, 0.36f), AtesRengi = new Color(1f, 0.52f, 0.22f), AyRengi = new Color(0.60f, 0.74f, 1f);
 
         public IsikKurucu(SahneKurucu.Veri v, MalzemeKurucu mal, Transform kok) { this.v = v; this.mal = mal; this.kok = kok; }
 
@@ -41,14 +41,14 @@ namespace KaraKonak.Kurucu
         {
             switch (model)
             {
-                case "Avize_Buyuk": return new Ayar(620f, 18f, 1, 0.6f);
-                case "Avize_Kucuk": return new Ayar(250f, 12f, 1, 0.5f);
-                case "Avize_Sade": return new Ayar(150f, 10f, 0, 0.5f);
-                case "Avize_ABO": return new Ayar(170f, 10f, 1, 0.5f);
-                case "Sarkit": return new Ayar(105f, 9f, 0, 0.7f);
-                case "Lamba_Ayakli": return new Ayar(55f, 7f, 0);
-                case "Aplik_Antika": case "Aplik_1": case "Aplik_2": return new Ayar(24f, 5f, -1);
-                default: return new Ayar(38f, 6f, 0);
+                case "Avize_Buyuk": return new Ayar(900f, 20f, 1, 0.6f);
+                case "Avize_Kucuk": return new Ayar(210f, 12f, 1, 0.5f);
+                case "Avize_Sade": return new Ayar(100f, 10f, 0, 0.5f);
+                case "Avize_ABO": return new Ayar(110f, 10f, 1, 0.5f);
+                case "Sarkit": return new Ayar(62f, 9f, 0, 0.7f);
+                case "Lamba_Ayakli": return new Ayar(32f, 7f, 0);
+                case "Aplik_Antika": case "Aplik_1": case "Aplik_2": return new Ayar(12f, 5f, -1);
+                default: return new Ayar(20f, 6f, 0);
             }
         }
 
@@ -75,7 +75,7 @@ namespace KaraKonak.Kurucu
             }
             else
             {
-                float g = 11f * Mathf.Pow(adet, 0.6f); if (e.model == "Fener" || e.model == "Gaz_Lambasi") g = 20f;
+                float g = 7f * Mathf.Pow(adet, 0.6f); if (e.model == "Fener" || e.model == "Gaz_Lambasi") g = 11f;
                 ik.tur = IsikTur.Mum; ik.guc = g; var yer = t.TransformPoint(new Vector3(top.x, ust + 0.05f, top.z));
                 ik.isik = Isik(t, "Isik", LightType.Point, yer, g, e.model == "Fener" ? 7f : 5.5f, MumRengi, 0, 0.02f, e.oda == "Bahce" ? 1f : 0f);
                 ik.alevler = new Transform[adet];
@@ -127,9 +127,9 @@ namespace KaraKonak.Kurucu
                 float yuk = sundurma ? 14f : kucuk ? 52f : 38f, sapma = w.nx > 0.5f ? -20f : w.nz > 0.5f ? -24f : 12f, uz = kucuk ? 2.4f : 4.6f;
                 // Isik disaridan iceri ve asagi bakar; sapma ile hepsi ayni yonden geliyor gibi olur
                 var yon = Quaternion.AngleAxis(sapma, Vector3.up) * (ic * Mathf.Cos(yuk * Mathf.Deg2Rad) + Vector3.down * Mathf.Sin(yuk * Mathf.Deg2Rad));
-                var yer = orta - yon * uz; float g = (ayli ? 430f : 260f) * (kucuk ? 0.3f : 1f) * (sundurma ? 0.55f : 1f);
+                var yer = orta - yon * uz; float g = (ayli ? 900f : 480f) * (kucuk ? 0.3f : 1f) * (sundurma ? 0.55f : 1f);
                 var o = new GameObject("Pencere_" + w.ad); o.transform.SetParent(u, false); o.transform.position = orta + ic * 0.6f;
-                var l = Isik(o.transform, "Isik", LightType.Spot, yer, g, 17f, AyRengi, 1, 0.05f, 1.6f); l.transform.rotation = Quaternion.LookRotation(yon, Vector3.up);
+                var l = Isik(o.transform, "Isik", LightType.Spot, yer, g, 17f, AyRengi, 1, 0.05f, 2.6f); l.transform.rotation = Quaternion.LookRotation(yon, Vector3.up);
                 float yari = Mathf.Atan2(Mathf.Sqrt(w.en * w.en + w.boy * w.boy) * 0.5f + 0.12f, uz) * Mathf.Rad2Deg; l.spotAngle = Mathf.Clamp(yari * 2f, 20f, 70f); l.innerSpotAngle = l.spotAngle * 0.8f;
                 var ik = o.AddComponent<IsikKaynagi>(); ik.tur = IsikTur.Pencere; ik.oda = w.oda; ik.esya = "pencere_" + w.ad; ik.guc = g; ik.isik = l; l.gameObject.SetActive(false); pencere++;
             }
@@ -139,7 +139,7 @@ namespace KaraKonak.Kurucu
         public void Ay()
         {
             var yon = new Vector3(-0.72f, 0.52f, -0.46f).normalized;      // isigin geldigi yon: evin on solu
-            ay = Isik(kok, "Ay", LightType.Directional, new Vector3(-20f, 25f, -20f), 9f, 100f, AyRengi, 2, 0f, 0.35f); ay.transform.rotation = Quaternion.LookRotation(-yon, Vector3.up);
+            ay = Isik(kok, "Ay", LightType.Directional, new Vector3(-20f, 25f, -20f), 32f, 100f, AyRengi, 2, 0f, 0.35f); ay.transform.rotation = Quaternion.LookRotation(-yon, Vector3.up);
             var h = ay.GetComponent<HDAdditionalLightData>(); h.angularDiameter = 1.2f; h.interactsWithSky = false;
         }
 
@@ -151,12 +151,12 @@ namespace KaraKonak.Kurucu
         public void Hacim()
         {
             var p = Profil(SahneKurucu.Uretilen + "/Hacim.asset");
-            var poz = Ekle<Exposure>(p); poz.mode.Override(ExposureMode.Fixed); poz.fixedExposure.Override(5f);
+            var poz = Ekle<Exposure>(p); poz.mode.Override(ExposureMode.Fixed); poz.fixedExposure.Override(2.6f);
             var ortam = Ekle<VisualEnvironment>(p); ortam.skyType.Override((int)SkyType.HDRI); ortam.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
             var gok = Ekle<HDRISky>(p); var kup = AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/Dokular/Gokyuzu/Firtina_Gecesi.hdr"); if (kup == null) SahneKurucu.Uyar("Gokyuzu dokusu kup olarak yuklenemedi"); else gok.hdriSky.Override(kup);
-            gok.skyIntensityMode.Override(SkyIntensityMode.Multiplier); gok.multiplier.Override(3.2f); gok.rotation.Override(0f);
+            gok.skyIntensityMode.Override(SkyIntensityMode.Multiplier); gok.multiplier.Override(1.5f); gok.rotation.Override(0f);
             var sis = Ekle<Fog>(p); sis.enabled.Override(true); sis.meanFreePath.Override(58f); sis.baseHeight.Override(1f); sis.maximumHeight.Override(34f); sis.enableVolumetricFog.Override(true); sis.albedo.Override(new Color(0.72f, 0.79f, 0.90f)); sis.globalLightProbeDimmer.Override(0.35f); sis.depthExtent.Override(42f); sis.anisotropy.Override(0.35f);
-            var dol = Ekle<IndirectLightingController>(p); dol.indirectDiffuseLightingMultiplier.Override(1f); dol.reflectionLightingMultiplier.Override(0.75f);
+            var dol = Ekle<IndirectLightingController>(p); dol.indirectDiffuseLightingMultiplier.Override(9f); dol.reflectionLightingMultiplier.Override(0.75f);
             var ton = Ekle<Tonemapping>(p); ton.mode.Override(TonemappingMode.ACES);
             var parla = Ekle<Bloom>(p); parla.intensity.Override(0.20f); parla.scatter.Override(0.68f); parla.tint.Override(new Color(1f, 0.94f, 0.86f));
             var renk = Ekle<ColorAdjustments>(p); renk.postExposure.Override(0f); renk.contrast.Override(9f); renk.saturation.Override(-10f);
@@ -175,12 +175,12 @@ namespace KaraKonak.Kurucu
 
             // Evin icinde gokyuzu isigi cok daha az; yoksa kapali odalar gri gorunur
             var i = Profil(SahneKurucu.Uretilen + "/Hacim_Ic.asset");
-            var d2 = Ekle<IndirectLightingController>(i); d2.indirectDiffuseLightingMultiplier.Override(0.34f); d2.reflectionLightingMultiplier.Override(0.20f);
+            var d2 = Ekle<IndirectLightingController>(i); d2.indirectDiffuseLightingMultiplier.Override(4.2f); d2.reflectionLightingMultiplier.Override(0.20f);
             var s2 = Ekle<Fog>(i); s2.meanFreePath.Override(36f); s2.globalLightProbeDimmer.Override(0.10f); s2.baseHeight.Override(12f); s2.maximumHeight.Override(40f);
             EditorUtility.SetDirty(i);
             KutuHacim("Hacim_Ic", i, new Vector3(11.25f, 4.6f, 8.75f), new Vector3(22.3f, 16.2f, 17.3f), 0.5f, 1f);
             var b = Profil(SahneKurucu.Uretilen + "/Hacim_Bodrum.asset");
-            var d3 = Ekle<IndirectLightingController>(b); d3.indirectDiffuseLightingMultiplier.Override(0.16f); d3.reflectionLightingMultiplier.Override(0.08f);
+            var d3 = Ekle<IndirectLightingController>(b); d3.indirectDiffuseLightingMultiplier.Override(1.8f); d3.reflectionLightingMultiplier.Override(0.08f);
             var s3 = Ekle<Fog>(b); s3.meanFreePath.Override(21f); s3.albedo.Override(new Color(0.76f, 0.80f, 0.74f)); s3.globalLightProbeDimmer.Override(0.04f); s3.baseHeight.Override(12f); s3.maximumHeight.Override(40f);
             EditorUtility.SetDirty(b);
             KutuHacim("Hacim_Bodrum", b, new Vector3(14.2f, -2.05f, 10.4f), new Vector3(16.6f, 2.8f, 14f), 0.6f, 2f);

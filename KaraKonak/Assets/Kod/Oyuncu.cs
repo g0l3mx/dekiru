@@ -70,7 +70,7 @@ namespace KaraKonak
             }
             var fg = new GameObject("Isik"); fg.transform.SetParent(o.fenerKok, false); fg.transform.localPosition = new Vector3(0.16f, -0.13f, 0.12f);
             var fh = fg.AddHDLight(LightType.Spot); o.fenerIsik = fg.GetComponent<Light>();
-            o.fenerIsik.lightUnit = LightUnit.Candela; o.fenerIsik.intensity = 1900f; o.fenerIsik.range = 32f; o.fenerIsik.spotAngle = 58f; o.fenerIsik.innerSpotAngle = 20f;
+            o.fenerIsik.lightUnit = LightUnit.Candela; o.fenerIsik.intensity = 900f; o.fenerIsik.range = 32f; o.fenerIsik.spotAngle = 58f; o.fenerIsik.innerSpotAngle = 20f;
             o.fenerIsik.useColorTemperature = false; o.fenerIsik.color = new Color(1f, 0.90f, 0.74f);
             o.fenerIsik.cullingMask = ~(1 << Katman.Oyuncu);
             fh.EnableShadows(true); fh.SetShadowResolutionOverride(true); fh.SetShadowResolution(1024); fh.shapeRadius = 0.02f; fh.volumetricDimmer = 0.55f; fh.shadowNearPlane = 0.12f;

@@ -119,7 +119,7 @@ namespace KaraKonak
                 {
                     float g = v * guc * Random.Range(0.75f, 1f);
                     if (ay != null && dis) { ay.enabled = true; ay.intensity = ayGuc + g * 90f; }
-                    if (IsikYoneticisi.I != null) IsikYoneticisi.I.Simsek(g * 15f);
+                    if (IsikYoneticisi.I != null) IsikYoneticisi.I.Simsek(g * 7f);
                     if (dis && Efekt.I != null) Efekt.I.Parla(g * 0.7f);
                     yield return null;
                 }
@@ -127,7 +127,7 @@ namespace KaraKonak
             for (float t = 1f; t > 0f; t -= Time.deltaTime * 4.5f)
             {
                 if (ay != null && dis) ay.intensity = ayGuc + 0.35f * guc * t * t * 90f;
-                if (IsikYoneticisi.I != null) IsikYoneticisi.I.Simsek(0.35f * guc * t * t * 15f);
+                if (IsikYoneticisi.I != null) IsikYoneticisi.I.Simsek(0.35f * guc * t * t * 7f);
                 yield return null;
             }
             if (ay != null) { ay.intensity = ayGuc; ay.transform.rotation = ayYon; }

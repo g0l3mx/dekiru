@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 
 namespace KaraKonak
@@ -125,11 +126,35 @@ namespace KaraKonak
 
         public void Simsek(float g)
         {
-            if (g > 0f && !simsek) tara = 0f;       // simsek baslarken yakindaki pencereleri hemen bul
+            if (g > 0f && !simsek) { tara = 0f; dolguVar = DolguYeri(); }       // simsek baslarken yakindaki pencereleri hemen bul
             simsek = g > 0f;
             foreach (var k in hepsi) if (k.tur == IsikTur.Pencere) k.patlama = g * k.guc;
+            if (dolgu == null) return;
+            bool ac = simsek && dolguVar;
+            if (dolgu.gameObject.activeSelf != ac) dolgu.gameObject.SetActive(ac);
+            if (ac) dolgu.intensity = 26f * g;
         }
-        bool simsek;
+        bool simsek, dolguVar;
+        Light dolgu;
+
+        // Simsek odada sekiyormus gibi: oyuncunun odasindaki en yakin pencerenin onunde kisa, golgesiz bir parlama
+        bool DolguYeri()
+        {
+            var o = Oyuncu.I; var ev = EvVerisi.I; if (o == null || ev == null || o.oda == "Bahce") return false;
+            var r = ev.Oda(o.oda); if (r == null) return false;
+            IsikKaynagi en = null; float enD = 1e9f;
+            foreach (var k in hepsi) if (k != null && k.tur == IsikTur.Pencere && k.oda == o.oda) { float d = (k.transform.position - o.transform.position).sqrMagnitude; if (d < enD) { enD = d; en = k; } }
+            if (en == null) return false;
+            if (dolgu == null)
+            {
+                var g = new GameObject("SimsekDolgu"); g.transform.SetParent(transform, false); g.SetActive(false);
+                var hd = g.AddHDLight(LightType.Point); dolgu = g.GetComponent<Light>();
+                dolgu.lightUnit = LightUnit.Candela; dolgu.range = 11f; dolgu.useColorTemperature = false; dolgu.color = new Color(0.62f, 0.75f, 1f);
+                hd.EnableShadows(false); hd.affectsVolumetric = false; hd.affectSpecular = false; hd.shapeRadius = 0.3f;
+            }
+            dolgu.transform.position = Vector3.Lerp(en.transform.position, new Vector3(r.Orta.x, en.transform.position.y, r.Orta.z), 0.25f);
+            return true;
+        }
 
         void Update()
         {
@@ -139,12 +164,13 @@ namespace KaraKonak
             if (tara <= 0f)
             {
                 tara = 0.22f; yakin.Clear(); sirali.Clear();
+                bool disarida = odak == null && (o == null || o.oda == "Bahce") || Oyun.I != null && Oyun.I.durum == Durum.Menu && p.z < -1f;
                 foreach (var k in hepsi)
                 {
-                    if (k == null) continue;
+                    if (k == null || (disarida && k.tur == IsikTur.Pencere)) continue;       // disaridan bakinca pencere isigi duvarda leke yapar
                     var d = k.transform.position - p; d.y *= 2.1f;            // ust ve alt kat daha uzak sayilir
                     float u = d.magnitude;
-                    if ((u < menzil || (k.patlama > 0f && u < 34f)) && (k.Yanmali || k.patlama > 0f)) sirali.Add((u * (k.tur == IsikTur.Pencere ? 1.15f : 1f), k));
+                    if (u < menzil && (k.Yanmali || k.patlama > 0f)) sirali.Add((u * (k.tur == IsikTur.Pencere ? 1.15f : 1f), k));
                 }
                 sirali.Sort((a, b) => a.d.CompareTo(b.d));
                 for (int i = 0; i < sirali.Count && i < enCok; i++) yakin.Add(sirali[i].k);

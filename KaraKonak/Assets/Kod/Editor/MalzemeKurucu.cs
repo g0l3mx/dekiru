@@ -69,7 +69,7 @@ namespace KaraKonak.Kurucu
             HDMaterial.SetAlphaClipping(m, kesik); if (kesik) HDMaterial.SetAlphaCutoff(m, 0.4f);
             if (saydam) { m.SetFloat("_BlendMode", 0f); m.SetFloat("_TransparentZWrite", 0f); m.SetFloat("_EnableFogOnTransparent", 1f); m.SetFloat("_SupportDecals", 0f); }
             m.SetColor("_EmissiveColor", Color.black);
-            if (v.ad == "Kor") m.SetColor("_EmissiveColor", Renk(v.isik, Color.red).linear * 55f);
+            if (v.ad == "Kor") m.SetColor("_EmissiveColor", Renk(v.isik, Color.red).linear * 16f);
             HDMaterial.ValidateMaterial(m); EditorUtility.SetDirty(m);
             return m;
         }
@@ -82,14 +82,14 @@ namespace KaraKonak.Kurucu
             if (ampulKapali != null)
             {
                 ampulAcik = Al("Ampul_Yanik", lit); ampulAcik.CopyPropertiesFromMaterial(ampulKapali);
-                ampulAcik.SetColor("_EmissiveColor", new Color(1f, 0.70f, 0.38f).linear * 620f); HDMaterial.ValidateMaterial(ampulAcik); EditorUtility.SetDirty(ampulAcik);
+                ampulAcik.SetColor("_EmissiveColor", new Color(1f, 0.70f, 0.38f).linear * 130f); HDMaterial.ValidateMaterial(ampulAcik); EditorUtility.SetDirty(ampulAcik);
             }
             hepsi.TryGetValue("Kor", out kor);
 
             // Mum alevi: ucu sivri, icten parlayan damla
             var ad = Doku("Alev", "_R.png");
             alev = Al("Alev_Isik", unlit); HDMaterial.SetSurfaceType(alev, true); alev.SetFloat("_BlendMode", 1f); alev.SetFloat("_DoubleSidedEnable", 0f);
-            alev.SetColor("_UnlitColor", new Color(0f, 0f, 0f, 1f)); alev.SetTexture("_UnlitColorMap", ad); alev.SetTexture("_EmissiveColorMap", ad); alev.SetColor("_EmissiveColor", new Color(230f, 205f, 175f)); alev.SetFloat("_EmissiveExposureWeight", 1f);
+            alev.SetColor("_UnlitColor", new Color(0f, 0f, 0f, 1f)); alev.SetTexture("_UnlitColorMap", ad); alev.SetTexture("_EmissiveColorMap", ad); alev.SetColor("_EmissiveColor", new Color(48f, 42f, 35f)); alev.SetFloat("_EmissiveExposureWeight", 1f);
             HDMaterial.ValidateMaterial(alev); EditorUtility.SetDirty(alev);
             alevOrgu = AlevOrgusu();
 
