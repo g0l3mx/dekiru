@@ -17,6 +17,12 @@ def kaynak(soket):
         if n.type=='TEX_IMAGE': return n.image
         for i in n.inputs: L+=list(i.links)
     return None
+def eskit(a,k,ad):
+    """yillanmis gorunum: kir bulutlari, ince leke, hafif sararma"""
+    from doku_ortak import gurultu,yumusak
+    if k<=0: return a
+    h,w=a.shape[:2]; n=max(h,w); t=sum(map(ord,ad)); b=yumusak(gurultu(n,n/90,1.6,seed=t),-0.5,2.0)[:h,:w,None]; c=yumusak(gurultu(n,n/9,1.9,seed=t+1),0.4,2.4)[:h,:w,None]; e=yumusak(np.abs(gurultu(n,n/30,1.2,seed=t+2)),1.2,2.4)[:h,:w,None]
+    return np.clip(a*(1-0.62*k*b)*(1-0.55*k*c)*(1-0.4*k*e)*(1-k*0.10*np.array([0.0,0.35,1.0],np.float32)),0,1)
 def isle(ad,yol,asset,encok,uz,ayar):
     temizle(); bpy.ops.import_scene.gltf(filepath=yol); O=[o for o in bpy.data.objects if o.type=='MESH']; bpy.ops.object.select_all(action='DESELECT')
     for o in O: 
@@ -43,7 +49,7 @@ def isle(ad,yol,asset,encok,uz,ayar):
         if b:
             bc,nr,rg,mtl=[kaynak(b.inputs[k]) for k in('Base Color','Normal','Roughness','Metallic')]; al=b.inputs['Alpha']; alf=al.default_value if not al.links else 1.0; L=lambda c:'#%02x%02x%02x'%tuple(int(255*max(0,min(1,(x*12.92 if x<0.0031308 else 1.055*x**(1/2.4)-0.055)))+0.5) for x in c[:3])
             if bc:
-                I=resim_np(bc,uz); a=np.asarray(I,np.float32)/255; ton=np.array(ayar.get('ton',[1,1,1]),np.float32); g=a[...,:3].mean(-1,keepdims=True); a3=np.clip((g+(a[...,:3]-g)*ayar.get('doy',0.9))*ton,0,1); kes=a[...,3].min()<0.5 and al.links
+                I=resim_np(bc,uz); a=np.asarray(I,np.float32)/255; ton=np.array(ayar.get('ton',[1,1,1]),np.float32); g=a[...,:3].mean(-1,keepdims=True); a3=np.clip((g+(a[...,:3]-g)*ayar.get('doy',0.9))*ton,0,1); a3=eskit(a3,ayar.get('kir',0.35),ad); kes=a[...,3].min()<0.5 and al.links
                 if kes: Image.fromarray((np.dstack([a3,a[...,3]])*255).astype(np.uint8)).save(f'{KD}/{yeni}_R.png'); r['tur']='kesme'
                 else: Image.fromarray((a3*255).astype(np.uint8)).save(f'{KD}/{yeni}_R.jpg',quality=88,subsampling=0)
                 r['doku']='Mobilya/'+yeni

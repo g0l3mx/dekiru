@@ -25,5 +25,6 @@ m('Battaniye','Kumas/Battaniye'); m('Yun_Sal','Kumas/Keten',ton='#4a423a'); m('S
 for a in('Kadife_Kirmizi','Kadife_Yesil','Keten'): O[a]['iki']=True
 for k in list(O):
     if O[k]['tur']=='cam': O[k]['iki']=True
-for a,d in json.load(open(U+'/mobilya.json')).items(): O.update(d['mal'])
+for a,d in json.load(open(U+'/mobilya.json')).items():
+    for k,v in d['mal'].items(): O[k]=dict(v,iki=True) if a.startswith(('Lamba','Sarkit','Aplik','Avize')) else v
 if __name__=='__main__': json.dump(O,open(U+'/malzemeler.json','w'),indent=0,ensure_ascii=False); print(len(O),'malzeme')

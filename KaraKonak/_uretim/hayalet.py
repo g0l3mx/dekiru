@@ -99,7 +99,7 @@ def elbise():
         for i in range(n): a,b_=i/n*5,(i+1)/n*5; t0,t1=1-j/(mk-1),1-(j+1)/(mk-1); uv.append([(a,t0),(a,t1),(b_,t1),(b_,t0)])
     P['ElbiseAlt']=dict(V=v,F=f,UV=uv,mat='Hayalet_Etek',W=boyut_duz(v,f,w,3)); 
     # kusak
-    o=Orgu(3); Y=[c0+vek(math.cos(a)*(r+0.010),math.sin(a)*(r+0.010),z1-0.01+0.006*math.sin(a*3)) for a,r in zip(A,nd.gaussian_filter1d(r0,2,mode='wrap'))]; o.supur([(0.0,-0.035),(0.007,-0.030),(0.009,-0.010),(0.005,-0.002),(0.010,0.010),(0.007,0.032),(0,0.036)][::-1],Y,'Hayalet_Kusak',[birim((y-c0)*[1,1,0]) for y in Y],kapali=True); 
+    o=Orgu(3); Y=[c0+vek(math.cos(a)*(r+0.010),math.sin(a)*(r+0.010),z1-0.01+0.006*math.sin(a*3)) for a,r in zip(A,nd.gaussian_filter1d(r0,2,mode='wrap'))]; o.supur([(0.0,-0.035),(0.007,-0.030),(0.009,-0.010),(0.005,-0.002),(0.010,0.010),(0.007,0.032),(0,0.036)],Y,'Hayalet_Kusak',[birim((y-c0)*[1,1,0]) for y in Y],kapali=True); 
     vv,l,t_,uv_,_=o.diz(); F=[];U_=[];i=0
     for q in t_: F.append([int(x) for x in l[i:i+q]]); U_.append([tuple(x) for x in uv_[i:i+q]]); i+=q
     P['Kusak']=dict(V=vv,F=F,UV=U_,mat='Hayalet_Kusak',W=tek('bel',len(vv),0.6)+tek('kalca',len(vv),0.4))
