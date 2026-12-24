@@ -1,0 +1,1342 @@
+{
+"Kanepe_3": {
+"boyut": [
+2.143,
+1.147,
+1.071
+],
+"ucgen": 9000,
+"mal": {
+"Kanepe_3": {
+"doku": "Mobilya/Kanepe_3",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Koltuk_1": {
+"boyut": [
+1.405,
+1.033,
+0.878
+],
+"ucgen": 7000,
+"mal": {
+"Koltuk_1": {
+"doku": "Mobilya/Koltuk_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sandalye_1": {
+"boyut": [
+0.513,
+0.584,
+0.905
+],
+"ucgen": 4999,
+"mal": {
+"Sandalye_1": {
+"doku": "Mobilya/Sandalye_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sandalye_Buro": {
+"boyut": [
+0.75,
+0.788,
+0.878
+],
+"ucgen": 7999,
+"mal": {
+"Sandalye_Buro": {
+"doku": "Mobilya/Sandalye_Buro",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Konsol_1": {
+"boyut": [
+1.062,
+0.373,
+0.768
+],
+"ucgen": 6000,
+"mal": {
+"Konsol_1": {
+"doku": "Mobilya/Konsol_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Yemek_Masasi": {
+"boyut": [
+1.524,
+0.99,
+0.761
+],
+"ucgen": 6000,
+"mal": {
+"Yemek_Masasi": {
+"doku": "Mobilya/Yemek_Masasi",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Komodin_2": {
+"boyut": [
+0.66,
+0.413,
+0.66
+],
+"ucgen": 5000,
+"mal": {
+"Komodin_2": {
+"doku": "Mobilya/Komodin_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Tabure": {
+"boyut": [
+0.426,
+0.504,
+1.098
+],
+"ucgen": 4000,
+"mal": {
+"Tabure": {
+"doku": "Mobilya/Tabure",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Dolap_1": {
+"boyut": [
+1.5,
+0.57,
+1.87
+],
+"ucgen": 7000,
+"mal": {
+"Dolap_1": {
+"doku": "Mobilya/Dolap_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Dolap_4": {
+"boyut": [
+0.8,
+0.41,
+0.73
+],
+"ucgen": 7000,
+"mal": {
+"Dolap_4": {
+"doku": "Mobilya/Dolap_4",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Lamba_Masa": {
+"boyut": [
+0.235,
+0.344,
+0.675
+],
+"ucgen": 5999,
+"mal": {
+"Lamba_Masa": {
+"doku": "Mobilya/Lamba_Masa",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Aplik_1": {
+"boyut": [
+0.128,
+0.208,
+0.462
+],
+"ucgen": 3999,
+"mal": {
+"Aplik_1": {
+"doku": "Mobilya/Aplik_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Avize_ABO": {
+"boyut": [
+0.503,
+0.503,
+1.82
+],
+"ucgen": 9000,
+"mal": {
+"Avize_ABO": {
+"doku": "Mobilya/Avize_ABO",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Ayna_2": {
+"boyut": [
+0.354,
+0.042,
+1.08
+],
+"ucgen": 5000,
+"mal": {
+"Ayna_2": {
+"doku": "Mobilya/Ayna_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Tava_1": {
+"boyut": [
+0.472,
+0.255,
+0.105
+],
+"ucgen": 5000,
+"mal": {
+"Tava_1": {
+"doku": "Mobilya/Tava_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Askilik": {
+"boyut": [
+0.8,
+0.26,
+1.25
+],
+"ucgen": 3998,
+"mal": {
+"Askilik": {
+"doku": "Mobilya/Askilik",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Bank": {
+"boyut": [
+0.746,
+0.622,
+0.45
+],
+"ucgen": 5000,
+"mal": {
+"Bank": {
+"doku": "Mobilya/Bank",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Kanepe_Deri": {
+"boyut": [
+2.385,
+0.944,
+0.786
+],
+"ucgen": 11000,
+"mal": {
+"Kanepe_Deri": {
+"doku": "Mobilya/Kanepe_Deri",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Kanepe_2": {
+"boyut": [
+2.352,
+0.973,
+0.978
+],
+"ucgen": 8999,
+"mal": {
+"Kanepe_2": {
+"doku": "Mobilya/Kanepe_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Berjer_2": {
+"boyut": [
+0.839,
+0.762,
+1.11
+],
+"ucgen": 6998,
+"mal": {
+"Berjer_2": {
+"doku": "Mobilya/Berjer_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Koltuk_4": {
+"boyut": [
+0.737,
+0.901,
+0.822
+],
+"ucgen": 5999,
+"mal": {
+"Koltuk_4": {
+"doku": "Mobilya/Koltuk_4",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sandalye_4": {
+"boyut": [
+0.45,
+0.555,
+0.998
+],
+"ucgen": 5000,
+"mal": {
+"Sandalye_4": {
+"doku": "Mobilya/Sandalye_4",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Masa_2": {
+"boyut": [
+0.602,
+0.46,
+0.604
+],
+"ucgen": 4999,
+"mal": {
+"Masa_2": {
+"doku": "Mobilya/Masa_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sehpa_2": {
+"boyut": [
+0.696,
+0.696,
+0.399
+],
+"ucgen": 5000,
+"mal": {
+"Sehpa_2": {
+"doku": "Mobilya/Sehpa_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Komodin_1": {
+"boyut": [
+0.586,
+0.461,
+0.597
+],
+"ucgen": 5000,
+"mal": {
+"Komodin_1": {
+"doku": "Mobilya/Komodin_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sifonyer": {
+"boyut": [
+0.972,
+0.483,
+1.318
+],
+"ucgen": 7000,
+"mal": {
+"Sifonyer": {
+"doku": "Mobilya/Sifonyer",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Karyola_3": {
+"boyut": [
+2.219,
+2.347,
+1.771
+],
+"ucgen": 9000,
+"mal": {
+"Karyola_3": {
+"doku": "Mobilya/Karyola_3",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Bufe": {
+"boyut": [
+1.321,
+0.432,
+0.81
+],
+"ucgen": 7000,
+"mal": {
+"Bufe": {
+"doku": "Mobilya/Bufe",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Raf_3": {
+"boyut": [
+1.372,
+0.381,
+0.762
+],
+"ucgen": 4856,
+"mal": {
+"Raf_3": {
+"doku": "Mobilya/Raf_3",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Lamba_4": {
+"boyut": [
+0.383,
+0.383,
+0.726
+],
+"ucgen": 4999,
+"mal": {
+"Lamba_4": {
+"doku": "Mobilya/Lamba_4",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Aplik_2": {
+"boyut": [
+0.222,
+0.252,
+0.345
+],
+"ucgen": 4000,
+"mal": {
+"Aplik_2": {
+"doku": "Mobilya/Aplik_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Ayna_1": {
+"boyut": [
+0.462,
+0.066,
+0.811
+],
+"ucgen": 5000,
+"mal": {
+"Ayna_1": {
+"doku": "Mobilya/Ayna_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Vazo_2": {
+"boyut": [
+0.11,
+0.111,
+0.261
+],
+"ucgen": 3000,
+"mal": {
+"Vazo_2": {
+"doku": "Mobilya/Vazo_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Kasa_Tahta": {
+"boyut": [
+0.546,
+0.414,
+0.247
+],
+"ucgen": 3998,
+"mal": {
+"Kasa_Tahta": {
+"doku": "Mobilya/Kasa_Tahta",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Puf_2": {
+"boyut": [
+0.848,
+0.848,
+0.494
+],
+"ucgen": 5000,
+"mal": {
+"Puf_2": {
+"doku": "Mobilya/Puf_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Berjer_1": {
+"boyut": [
+0.83,
+0.82,
+1.133
+],
+"ucgen": 6999,
+"mal": {
+"Berjer_1": {
+"doku": "Mobilya/Berjer_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Koltuk_3": {
+"boyut": [
+0.879,
+0.953,
+1.118
+],
+"ucgen": 6000,
+"mal": {
+"Koltuk_3": {
+"doku": "Mobilya/Koltuk_3",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sandalye_3": {
+"boyut": [
+0.506,
+0.483,
+0.844
+],
+"ucgen": 6000,
+"mal": {
+"Sandalye_3": {
+"doku": "Mobilya/Sandalye_3",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Masa_1": {
+"boyut": [
+0.502,
+0.433,
+0.496
+],
+"ucgen": 5000,
+"mal": {
+"Masa_1": {
+"doku": "Mobilya/Masa_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sehpa_1": {
+"boyut": [
+0.356,
+0.584,
+0.612
+],
+"ucgen": 4999,
+"mal": {
+"Sehpa_1": {
+"doku": "Mobilya/Sehpa_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sehpa_Ayakli": {
+"boyut": [
+0.513,
+0.513,
+0.653
+],
+"ucgen": 4000,
+"mal": {
+"Sehpa_Ayakli": {
+"doku": "Mobilya/Sehpa_Ayakli",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sehpa_4": {
+"boyut": [
+1.575,
+0.479,
+0.719
+],
+"ucgen": 4000,
+"mal": {
+"Sehpa_4": {
+"doku": "Mobilya/Sehpa_4",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Karyola_Kapitone": {
+"boyut": [
+1.696,
+2.233,
+1.426
+],
+"ucgen": 8999,
+"mal": {
+"Karyola_Kapitone": {
+"doku": "Mobilya/Karyola_Kapitone",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Dolap_3": {
+"boyut": [
+1.396,
+0.482,
+0.914
+],
+"ucgen": 3994,
+"mal": {
+"Dolap_3": {
+"doku": "Mobilya/Dolap_3",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Raf_2": {
+"boyut": [
+0.5,
+0.428,
+1.9
+],
+"ucgen": 5000,
+"mal": {
+"Raf_2": {
+"doku": "Mobilya/Raf_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Lamba_3": {
+"boyut": [
+0.254,
+0.254,
+0.69
+],
+"ucgen": 4999,
+"mal": {
+"Lamba_3": {
+"doku": "Mobilya/Lamba_3",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Lamba_Kafes": {
+"boyut": [
+0.123,
+0.123,
+0.92
+],
+"ucgen": 3999,
+"mal": {
+"Lamba_Kafes": {
+"doku": "Mobilya/Lamba_Kafes",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Lamba_5": {
+"boyut": [
+0.385,
+0.385,
+0.241
+],
+"ucgen": 4999,
+"mal": {
+"Lamba_5": {
+"doku": "Mobilya/Lamba_5",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "kesme"
+}
+}
+},
+"Vazo_1": {
+"boyut": [
+0.158,
+0.158,
+0.228
+],
+"ucgen": 3000,
+"mal": {
+"Vazo_1": {
+"doku": "Mobilya/Vazo_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Kavanozlar": {
+"boyut": [
+0.13,
+0.13,
+0.177
+],
+"ucgen": 3999,
+"mal": {
+"Kavanozlar": {
+"doku": "Mobilya/Kavanozlar",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Puf_1": {
+"boyut": [
+0.794,
+0.59,
+0.498
+],
+"ucgen": 5000,
+"mal": {
+"Puf_1": {
+"doku": "Mobilya/Puf_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Kanepe_4": {
+"boyut": [
+1.335,
+0.814,
+1.18
+],
+"ucgen": 8999,
+"mal": {
+"Kanepe_4": {
+"doku": "Mobilya/Kanepe_4",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Koltuk_2": {
+"boyut": [
+0.692,
+0.914,
+1.048
+],
+"ucgen": 6999,
+"mal": {
+"Koltuk_2": {
+"doku": "Mobilya/Koltuk_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sandalye_2": {
+"boyut": [
+0.635,
+0.629,
+1.091
+],
+"ucgen": 4999,
+"mal": {
+"Sandalye_2": {
+"doku": "Mobilya/Sandalye_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Masa_Calisma": {
+"boyut": [
+1.001,
+0.549,
+0.762
+],
+"ucgen": 7000,
+"mal": {
+"Masa_Calisma": {
+"doku": "Mobilya/Masa_Calisma",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Konsol_2": {
+"boyut": [
+0.914,
+0.431,
+0.7
+],
+"ucgen": 5999,
+"mal": {
+"Konsol_2": {
+"doku": "Mobilya/Konsol_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Yemek_Masasi2": {
+"boyut": [
+0.747,
+0.747,
+0.738
+],
+"ucgen": 5999,
+"mal": {
+"Yemek_Masasi2": {
+"doku": "Mobilya/Yemek_Masasi2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sehpa_3": {
+"boyut": [
+1.25,
+0.591,
+1.224
+],
+"ucgen": 3999,
+"mal": {
+"Sehpa_3": {
+"doku": "Mobilya/Sehpa_3",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Karyola_Demir": {
+"boyut": [
+1.626,
+2.182,
+1.444
+],
+"ucgen": 9000,
+"mal": {
+"Karyola_Demir": {
+"doku": "Mobilya/Karyola_Demir",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Dolap_2": {
+"boyut": [
+0.444,
+0.294,
+1.011
+],
+"ucgen": 6999,
+"mal": {
+"Dolap_2": {
+"doku": "Mobilya/Dolap_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Raf_1": {
+"boyut": [
+0.805,
+0.335,
+1.905
+],
+"ucgen": 5000,
+"mal": {
+"Raf_1": {
+"doku": "Mobilya/Raf_1",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Lamba_2": {
+"boyut": [
+0.334,
+0.335,
+0.611
+],
+"ucgen": 4999,
+"mal": {
+"Lamba_2": {
+"doku": "Mobilya/Lamba_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Lamba_Ayakli": {
+"boyut": [
+0.588,
+0.405,
+1.793
+],
+"ucgen": 4999,
+"mal": {
+"Lamba_Ayakli": {
+"doku": "Mobilya/Lamba_Ayakli",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Sarkit": {
+"boyut": [
+0.217,
+0.212,
+1.367
+],
+"ucgen": 4000,
+"mal": {
+"Sarkit": {
+"doku": "Mobilya/Sarkit",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Ayna_3": {
+"boyut": [
+0.403,
+0.022,
+0.717
+],
+"ucgen": 5000,
+"mal": {
+"Ayna_3": {
+"doku": "Mobilya/Ayna_3",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Tava_2": {
+"boyut": [
+0.49,
+0.272,
+0.086
+],
+"ucgen": 5000,
+"mal": {
+"Tava_2": {
+"doku": "Mobilya/Tava_2",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+},
+"Kadehler": {
+"boyut": [
+2.032,
+1.143,
+2.032
+],
+"ucgen": 5000,
+"mal": {
+"Kadehler": {
+"doku": "Mobilya/Kadehler",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0,
+1
+],
+"tur": "opak"
+}
+}
+}
+}

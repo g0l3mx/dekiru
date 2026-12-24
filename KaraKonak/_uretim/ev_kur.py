@@ -215,9 +215,12 @@ def oda_kur(ad):
 def merdiven(ad,sad=True,halili=False,mat='A_Koyu'):
     m=MERDIVEN[ad]; o=P_('Merdiven_'+ad); r,t,n=m['r'],m['t'],m['n']; e0,e1=m['en']; z0,b=m['z0'],m['bas']; ek='xy'.index(m['yon'][1]); sg=1 if m['yon'][0]=='+' else -1
     def f(i,e,z): return vek(b+sg*i,e,z) if ek==0 else vek(e,b+sg*i,z)
+    altz=lambda q:max(z0,z0+0.02+(q-0.1)*(n*r-0.24-0.02)/((n-1)*t-0.1))     # alt yuzey cizgisi
     for i in range(n):
         z=z0+i*r; o.ks(f(i*t+0.0,e0,z),f(i*t+0.022,e1,z+r-0.03),mat,0.002)                                   # rihit
         son=i==n-1; o.ks(f(i*t-0.03,e0,z+r-0.032),f((i+1)*t+0.022 if not son else i*t+0.10,e1,z+r),mat,0.008,lif=1-ek)       # basamak
+        for e,yn in((e0,-1),(e1,1)):                         # basamak yanlarini kapat
+            i0,i1=i*t+0.005,((i+1)*t+0.005 if not son else i*t+0.09); q=[f(i0,e,altz(i0)),f(i1,e,altz(i1)),f(i1,e,z+r-0.03),f(i0,e,z+r-0.03)]; nn=np.cross(q[1]-q[0],q[2]-q[0]); yv=(vek(0,yn,0) if ek==0 else vek(yn,0,0)); o.yuz(q if nn@yv>0 else q[::-1],mat,u=vek(0,0,1))
     # rampa: carpisma ve alt yuzey
     P=[f(-0.02,e0,z0),f(-0.02,e1,z0),f((n-1)*t,e1,z0+n*r),f((n-1)*t,e0,z0+n*r)]; q=P if (ek==0)==(sg>0) else P[::-1]
     nn=np.cross(q[1]-q[0],q[2]-q[0]); q=q if nn[2]>0 else q[::-1]; CARP.yuz(q,'C')
@@ -225,7 +228,7 @@ def merdiven(ad,sad=True,halili=False,mat='A_Koyu'):
     if halili:                                             # basamak halisi + pirinc cubuklar
         w=0.50; c=(e0+e1)/2; Y=[]; 
         for i in range(n): z=z0+i*r; Y+=[(i*t-0.012,z+0.004),(i*t-0.012,z+r-0.045),(i*t-0.040,z+r-0.035),(i*t-0.040,z+r+0.004),(i*t-0.030,z+r+0.010)]+([(i*t+t-0.014,z+r+0.010)] if i<n-1 else [(i*t+0.05,z+r+0.010)])
-        G=np.array([[f(a,c-w,q),f(a,c+w,q)] for a,q in Y]); s_=np.r_[0,np.cumsum([math.hypot(Y[k+1][0]-Y[k][0],Y[k+1][1]-Y[k][1]) for k in range(len(Y)-1)])]/2.0; uv=np.stack([np.stack([np.zeros(len(Y)),s_],-1),np.stack([np.ones(len(Y)),s_],-1)],1); o.izgara(G,'H_Merdiven',uv=uv,iki=True)
+        G=np.array([[f(a,c-w,q),f(a,c+w,q)] for a,q in Y]); s_=np.r_[0,np.cumsum([math.hypot(Y[k+1][0]-Y[k][0],Y[k+1][1]-Y[k][1]) for k in range(len(Y)-1)])]/2.0; uv=np.stack([np.stack([np.zeros(len(Y)),s_],-1),np.stack([np.ones(len(Y)),s_],-1)],1); o.izgara(G,'H_Merdiven',uv=uv,ters=(ek==1)==(sg>0))
         for i in range(1,n): z=z0+i*r; o.sil(f(i*t-0.022,c-w-0.05,z+0.016),f(i*t-0.022,c+w+0.05,z+0.016),0.007,'Pirinc',8)
     return f
 
@@ -290,8 +293,9 @@ def antre():
     pr=[(x*0.8,y*0.7) for x,y in PERVAZ]; o.supur(pr,[G.p(1.12,0),G.p(1.12,1.80),G.p(1.84,1.80),G.p(1.84,0)],'A_Koyu',G.N,uc=True)
     E_=Cerceve((11.3,7.2,0),(0,1,0),(1,0,0),1.7); E_.kare(o,0,0,1.7,s2(11.3),'A_Koyu'); CARP.yuz([G.p(0,0),G.p(2.0,0),G.p(2.0,2.7),G.p(0,1.7)],'C'); CARP.yuz([E_.p(0,0),E_.p(1.7,0),E_.p(1.7,2.7),E_.p(0,2.7)],'C')
     # dolap ici
-    for P in([(11.28,7.22,0),(11.28,7.22,2.6),(11.28,8.88,2.6),(11.28,8.88,0)],[(9.6,8.88,0),(11.28,8.88,0),(11.28,8.88,2.6),(9.6,8.88,2.6)],[(9.62,7.22,0),(9.62,8.88,0),(9.62,8.88,2.0),(9.62,7.22,2.0)]): Q=[vek(*p) for p in P]; o.yuz(Q[::-1] if P[0][0]>11 or P[0][0]==9.6 else Q,'A_Kaba')
-    o.yuz([G.p(2.0,0,-0.02),G.p(1.84,0,-0.02),G.p(1.84,2.6,-0.02),G.p(2.0,2.6,-0.02)],'A_Kaba'); o.yuz([G.p(1.12,0,-0.02),G.p(0.32,0,-0.02),G.p(0.32,1.8,-0.02),G.p(1.12,2.1,-0.02)],'A_Kaba')
+    ic_n=vek(10.6,8.05,1.0)
+    for P in([(11.28,7.22,0),(11.28,7.22,2.6),(11.28,8.88,2.6),(11.28,8.88,0)],[(9.6,8.88,0),(11.28,8.88,0),(11.28,8.88,2.6),(9.6,8.88,2.6)],[(9.62,7.22,0),(9.62,8.88,0),(9.62,8.88,2.0),(9.62,7.22,2.0)],[(9.3,7.215,0),(10.42,7.215,0),(10.42,7.215,2.2),(9.3,7.215,1.75)],[(11.14,7.215,0),(11.3,7.215,0),(11.3,7.215,2.75),(11.14,7.215,2.65)],[(10.42,7.215,1.80),(11.14,7.215,1.80),(11.14,7.215,2.65),(10.42,7.215,2.2)]):
+        Q=[vek(*p) for p in P]; nn=np.cross(Q[1]-Q[0],Q[2]-Q[0]); o.yuz(Q if nn@(ic_n-Q[0])>0 else Q[::-1],'A_Kaba',u=vek(0,0,1))
     # korkuluklar
     t1=lambda q:(math.floor(q*9*0.999)+1)*r; tirabzan(o,(9.22,4.68,r),(9.22,7.20,10*r),egim_t=t1,taban=False,ara=0.14); baba(o,(9.22,4.60,0),1.20); baba(o,(9.22,7.28,10*r),1.30)
     t2=lambda q:10*r+(math.floor(q*12*0.999)+1)*r; tirabzan(o,(9.30,7.28,11*r),(12.66,7.28,4.0),egim_t=t2,taban=False,ara=0.14); baba(o,(12.70,7.28,4.0),1.14); tirabzan(o,(12.76,7.28,4.0),(14.90,7.28,4.0)); tirabzan(o,(12.52,8.97,4.0),(7.60,8.97,4.0)); baba(o,(12.60,8.97,4.0),1.14)
@@ -406,7 +410,7 @@ def kanat(og,b,h,stil,yon):
     st=0.115 if b>0.7 else 0.10; cols=2 if b>0.72 else 1; w=(b-st*(cols+1))/cols
     satir=[(0.24,0.80),(0.95,h-0.62),(h-0.50,h-0.13)] if stil in('koyu','dis') else [(0.24,0.86),(1.02,h-0.13)]; Pn=[(st+i*(w+st),st+i*(w+st)+w,a,c,None) for i in range(cols) for a,c in satir]
     for sg in(1,-1):
-        c=Cerceve(vek(0,0,0)+n*sg*kal/2+(u*b if sg>0 else 0),-u if sg>0 else u,n*sg,b,Pn); A=[((b-p[1],b-p[0]) if sg>0 else (p[0],p[1]))+p[2:] for p in Pn]
+        c=Cerceve(vek(0,0,0)+n*sg*kal/2+(u*b if sg<0 else 0),u if sg>0 else -u,n*sg,b,Pn); A=[((b-p[1],b-p[0]) if sg<0 else (p[0],p[1]))+p[2:] for p in Pn]
         us=sorted({0,b}|{x for p in A for x in p[:2]}); vs=[z0]+sorted({x for p in A for x in p[2:4]})+[h]; sc=olcek(mat); ox,oy=og.r.random(2)*5
         def kv(a0,b0,a1,b1,dik): 
             uv=[(q[1]/sc[0]+ox,q[0]/sc[1]+oy) if dik else (q[0]/sc[0]+ox,q[1]/sc[1]+oy) for q in((a0,b0),(a1,b0),(a1,b1),(a0,b1))]; og.ekle([c.p(a0,b0),c.p(a1,b0),c.p(a1,b1),c.p(a0,b1)],[[0,1,2,3]],uv,mat)

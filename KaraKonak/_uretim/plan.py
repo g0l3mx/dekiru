@@ -84,7 +84,7 @@ for k in KAPILAR:
 KEMERLER = [
  dict(ad='Antre_Kemer',d='y',k=9,m=12.8,z=0.0,g=2.8,a=0.0,u=2.6,tur='kemer'),
  # ust koridorun antreye bakan acik tarafi (tirabzanli)
- dict(ad='Galeri',d='y',k=9,m=11.25,z=4.0,g=7.3,a=0.0,u=3.3,tur='bosluk'),
+ dict(ad='Galeri',d='y',k=9,m=11.25,z=4.0,g=7.3,a=0.0,u=2.85,tur='bosluk'),
 ]
 PENCERELER = [
  P('Salon_B1','x',0,1.95,'zemin'), P('Salon_B2','x',0,7.05,'zemin'),

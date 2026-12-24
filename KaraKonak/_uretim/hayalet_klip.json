@@ -1,0 +1,62 @@
+{
+"Yuru": {
+"hiz": 0.748,
+"dongu": true,
+"kare": 43
+},
+"Ara": {
+"hiz": 0.493,
+"dongu": true,
+"kare": 54
+},
+"Kos": {
+"hiz": 4.142,
+"dongu": true,
+"kare": 23
+},
+"Kos2": {
+"hiz": 3.3,
+"dongu": true,
+"kare": 25
+},
+"Emekle": {
+"hiz": 0.508,
+"dongu": true,
+"kare": 35
+},
+"Bekle": {
+"hiz": 0.0,
+"dongu": true,
+"kare": 140
+},
+"Bak": {
+"hiz": 0.0,
+"dongu": true,
+"kare": 65
+},
+"Sersem": {
+"hiz": 0.0,
+"dongu": false,
+"kare": 92
+},
+"Suzul": {
+"hiz": 0.0,
+"dongu": true,
+"kare": 91
+},
+"Cokmus": {
+"hiz": 0.0,
+"dongu": true,
+"kare": 101
+},
+"Yakala": {
+"hiz": 0.0,
+"dongu": false,
+"kare": 75
+},
+"Baglan": {
+"hiz": 0.0,
+"dongu": false,
+"kare": 110
+}
+}
