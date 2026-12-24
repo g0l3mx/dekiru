@@ -110,6 +110,8 @@ PENCERELER = [
  P('Dep_K','y',17.5,18.6,'bodrum',g=0.8,a=2.05,u=2.55,tip='mazgal'),
 ]
 ACIKLIKLAR = KAPILAR + KEMERLER + PENCERELER
+# yalniz ic duvar yuzeyini delen nisler (gomme kasa)
+NISLER = [dict(ad='Kasa_Nis',d='y',k=0,m=18.8,z=0.0,g=0.43,a=1.435,u=1.865,tur='nis')]
 
 # ---------------------------------------------------------------- MERDIVENLER
 # yon: cikis yonu | bas: ilk basamagin on kenari | en: (sol,sag) kenarlar | r: basamak yuk. | t: basamak eni | n: basamak sayisi
@@ -142,7 +144,7 @@ def kenar_acikliklari(oda, kenar):
     """kenar: G(guney) K(kuzey) B(bati) D(dogu). Donen: (u0,u1,v0,v1,aciklik) - u: ic yuzey boyunca, v: oda zeminine gore"""
     x0,y0,x1,y1=oda['rect']; ix0,iy0,ix1,iy1=ic(oda); out=[]
     d,k,lo,hi=dict(G=('y',y0,ix0,ix1),K=('y',y1,ix0,ix1),B=('x',x0,iy0,iy1),D=('x',x1,iy0,iy1))[kenar]
-    for a in ACIKLIKLAR:
+    for a in ACIKLIKLAR+NISLER:
         if a['d']!=d or abs(a['k']-k)>1e-6: continue
         if not (lo<a['m']<hi): continue
         v0=a['z']+a['a']-oda['z']; v1=a['z']+a['u']-oda['z']
