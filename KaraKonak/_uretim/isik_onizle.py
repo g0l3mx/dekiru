@@ -99,6 +99,10 @@ if __name__=='__main__':
         for m in bpy.data.materials:
             for x in (m.node_tree.nodes if m.node_tree else []):
                 if x.type=='BSDF_PRINCIPLED' and m.name.startswith(('Ampul','Alev')): x.inputs['Emission Strength'].default_value=130*(0.0 if m.name.startswith('Ampul') and not g.get('guc') else 1)
+        for m in list(bpy.data.materials):          # yanan abajurlar (MalzemeKurucu'daki 30 nit ile ayni)
+            f=f"{K}Dokular/Mobilya/{m.name.split('.')[0]}_E.jpg"
+            if not g.get('guc') or not os.path.exists(f): continue
+            nt=m.node_tree; b=next(x for x in nt.nodes if x.type=='BSDF_PRINCIPLED'); t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f); x=nt.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs[0].default_value=1; x.inputs[7].default_value=(1,0.604,0.274,1); nt.links.new(t.outputs[0],x.inputs[6]); nt.links.new(x.outputs[2],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=30
         if dis: isik('SUN',(0,0,30),AYG*(1+10*g.get('simsek',0)),AYR,0.02,(0,0,0)); o=bpy.context.scene.collection.objects[-1]; o.data.energy=AYG*(1+10*g.get('simsek',0)); o.rotation_euler=Vector((0.72,0.46,-0.52)).to_track_quat('-Z','Y').to_euler() if not g.get('simsek') else Vector((0.1,0.8,-0.6)).to_track_quat('-Z','Y').to_euler()
         amb=np.zeros(3) if dis else ort*(BODAMB if od[0] in('KazanDairesi','Depo','Mahzen','GizliOda') else ICAMB); print(g['ad'],'isik',n,'kurulum %.0f sn'%(time.time()-t0),'cevre',np.round(amb,3),flush=True)
         for i,(k,h) in enumerate(g['kam']):
