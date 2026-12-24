@@ -22,6 +22,7 @@ namespace KaraKonak
         public float boyAyakta = 1.76f, boyEgik = 1.08f;
         // Unity basamak payini boyun ustune ekler; carpisma kapsulu bu yuzden goz hizasindan kisa. Yoksa 2 m'lik kapilarda takilirsin.
         const float KafaPayi = 0.20f;
+        float tavanPay;
 
         [System.NonSerialized] public bool kilitli;          // sahne/konusma sirasinda hareket yok
         [System.NonSerialized] public bool bakisKilitli;
@@ -212,6 +213,9 @@ namespace KaraKonak
         void BasGuncelle(float dt)
         {
             float yuk = (saklandigi != null ? saklandigi.gozYuksek : cc.height + KafaPayi) - 0.12f;
+            // Alcak tavanin altinda (merdiven alti, kiris) bas kendiliginden egilir; yoksa kamera tavanin icine girer
+            float egme = saklandigi == null && Physics.SphereCast(transform.position + Vector3.up * 0.55f, 0.13f, Vector3.up, out var tavan, yuk - 0.55f, Katman.DuvarMaske, QueryTriggerInteraction.Ignore) ? Mathf.Min(yuk - 0.55f - tavan.distance, 0.4f) : 0f;
+            tavanPay = Mathf.MoveTowards(tavanPay, egme, dt * (egme > tavanPay ? 4f : 0.8f)); yuk -= tavanPay;
             float gen = saklandigi != null ? 0f : egik ? 0.012f : kosuyor ? 0.042f : 0.022f;
             float faz = sallan * (kosuyor ? 4.6f : 6.6f);
             float hiz01 = Mathf.Clamp01(hizYatay.magnitude / 2f);
