@@ -107,6 +107,7 @@ namespace KaraKonak
         public void ElektrikAyarla(bool var, Func<IsikKaynagi, bool> hangileri = null)
         {
             foreach (var k in hepsi) if (k.tur == IsikTur.Ampul) k.elektrik = var && (hangileri == null || hangileri(k));
+            Yansima.YenileSonra(0.8f);          // yansimalar yeni isiga gore bir kez daha cizilsin
         }
 
         // Bir odanin (ya da "" ile butun evin) isiklarini titretir
@@ -121,7 +122,13 @@ namespace KaraKonak
 
         public void GolgeYenile(Vector3 p) { foreach (var k in yakin) if ((k.transform.position - p).sqrMagnitude < 100f) k.GolgeYenile(); }
 
-        public void Simsek(float g) { foreach (var k in hepsi) if (k.tur == IsikTur.Pencere) k.patlama = g * k.guc; }
+        public void Simsek(float g)
+        {
+            if (g > 0f && !simsek) tara = 0f;       // simsek baslarken yakindaki pencereleri hemen bul
+            simsek = g > 0f;
+            foreach (var k in hepsi) if (k.tur == IsikTur.Pencere) k.patlama = g * k.guc;
+        }
+        bool simsek;
 
         void Update()
         {
@@ -136,7 +143,7 @@ namespace KaraKonak
                     if (k == null) continue;
                     var d = k.transform.position - p; d.y *= 2.1f;            // ust ve alt kat daha uzak sayilir
                     float u = d.magnitude;
-                    if (u < menzil && (k.Yanmali || k.patlama > 0f)) sirali.Add((u * (k.tur == IsikTur.Pencere ? 1.15f : 1f), k));
+                    if ((u < menzil || (k.patlama > 0f && u < 34f)) && (k.Yanmali || k.patlama > 0f)) sirali.Add((u * (k.tur == IsikTur.Pencere ? 1.15f : 1f), k));
                 }
                 sirali.Sort((a, b) => a.d.CompareTo(b.d));
                 for (int i = 0; i < sirali.Count && i < enCok; i++) yakin.Add(sirali[i].k);

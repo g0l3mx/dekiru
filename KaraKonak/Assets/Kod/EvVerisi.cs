@@ -67,7 +67,7 @@ namespace KaraKonak
                 case "Antre": return p.y > 0.4f ? "Tahta" : "Karo";
                 case "Mutfak": case "Banyo": case "Camasirlik": return "Karo";
                 case "KazanDairesi": case "Depo": case "Mahzen": case "GizliOda": return "Tas";
-                case "Bahce": return p.z > -4.2f && p.x > 5f && p.x < 17.5f && p.z < 0.3f ? "Tahta" : "Cim";
+                case "Bahce": return p.z > -5f && p.z < 0.3f && p.x > 8.2f && p.x < 14.3f ? "Tahta" : p.z < -4.4f && p.x > 9.5f && p.x < 12.7f ? "Tas" : "Cim";
                 default: return "Tahta";
             }
         }

@@ -136,7 +136,7 @@ namespace KaraKonak
         void PanoKullan()
         {
             if (Oldu("sigorta_takildi")) { Oynat(ElektrikVer()); return; }
-            var kpk = Parca("pano", "Kapak"); if (!Oldu("pano_gor")) { StartCoroutine(Don(kpk, Quaternion.Euler(0f, -118f, 0f), 0.7f)); Ses.Nokta("Dolap_Ac", Yer("pano", P.Goz), 0.7f, 9f, 1.3f, false); }
+            var kpk = Parca("pano", "Kapak"); if (!Oldu("pano_gor")) { StartCoroutine(Don(kpk, Quaternion.Euler(0f, 118f, 0f), 0.7f)); Ses.Nokta("Dolap_Ac", Yer("pano", P.Goz), 0.7f, 9f, 1.3f, false); }
             O.Bayrak("pano_gor");
             if (!O.Var("sigorta")) { Arayuz.Mesaj("Üçüncü sigorta yok. Yedeği depoda olmalı.", 4.5f); return; }
             O.Sil("sigorta"); O.Bayrak("sigorta_takildi"); Ses.Nokta("Sigorta_Tak", Yer("pano", P.Goz), 0.9f, 9f, 1f, false);
@@ -487,7 +487,7 @@ namespace KaraKonak
             k = E("masa_mutfak"); if (k != null) Ses.Dongu("Sinek", k.transform, 0.4f, 5f);
             foreach (var i in Isik.Hepsi) if (i.tur == IsikTur.Ates) Ses.Dongu("Ates", i.transform, 0.8f, 9f, 1f);
             // saat hep ucu gosterir
-            var a = Parca("saat_antre", "Akrep"); if (a != null) a.localRotation = Quaternion.Euler(0f, 0f, 90f) * a.localRotation;
+            var a = Parca("saat_antre", "Akrep"); if (a != null) a.localRotation = Quaternion.Euler(0f, 0f, -90f) * a.localRotation;
 
             foreach (var e in esya.Values) if (e.model.StartsWith("Manken") || e.model.StartsWith("Bebek_") && e.model != "Bebek_Evi") { bakanlar.Add(e); gorunmez[e] = 0f; }
             if (E("ortulu_1") != null) { bakanlar.Add(E("ortulu_1")); gorunmez[E("ortulu_1")] = 0f; }

@@ -8,9 +8,9 @@ namespace KaraKonak
     {
         public static Hava I;
         [System.NonSerialized] public bool firtina = true;
-        ParticleSystem yagmur; Transform yk; AudioSource cam;
+        ParticleSystem yagmur; Transform yk; AudioSource cam; AudioReverbZone yanki;
         PencereV[] pencereler = new PencereV[0];
-        float sira = 9f, ayGuc = 3f, tara; Light ay;
+        float sira = 9f, ayGuc = 3f, tara; Light ay; Quaternion ayYon;
         bool caktiriyor;
 
         void Awake()
@@ -19,7 +19,7 @@ namespace KaraKonak
             var ev = EvVerisi.I;
             if (ev != null)
             {
-                ay = ev.ay; if (ay != null) ayGuc = ay.intensity;
+                ay = ev.ay; if (ay != null) { ayGuc = ay.intensity; ayYon = ay.transform.rotation; }
                 if (ev.pencerelerJson != null) pencereler = JsonUtility.FromJson<PencerelerV>(ev.pencerelerJson.text).pencereler ?? pencereler;
                 if (ev.yagmurMalzemesi != null) YagmurKur(ev.yagmurMalzemesi);
             }
@@ -29,6 +29,8 @@ namespace KaraKonak
         {
             var g = new GameObject("CamSesi"); g.transform.SetParent(transform, false);
             cam = Ses.Dongu("Yagmur_Cam", g.transform, 0.7f, 9f, 1f);
+            var y = new GameObject("Yanki"); y.transform.SetParent(transform, false);
+            yanki = y.AddComponent<AudioReverbZone>(); yanki.minDistance = 40f; yanki.maxDistance = 60f; yanki.reverbPreset = AudioReverbPreset.Room;
         }
 
         void YagmurKur(Material m)
@@ -66,6 +68,13 @@ namespace KaraKonak
                 string oda = EvVerisi.I != null ? EvVerisi.I.OdaAdi(p) : "Bahce";
                 bool dis = oda == "Bahce", bod = p.y < -0.9f && !dis;
                 Ses.Ortam(dis ? "Ortam_Disari" : oda == "GizliOda" ? "Ortam_Gizli" : bod ? "Ortam_Bodrum" : oda == "CatiArasi" || oda == "CatiMerdiven" ? "Ortam_Cati" : "Ortam_Ev");
+                // Odanin buyuklugune gore yanki
+                if (yanki != null)
+                {
+                    yanki.transform.position = p;
+                    var yp = dis ? AudioReverbPreset.Forest : oda == "GizliOda" ? AudioReverbPreset.Cave : bod ? AudioReverbPreset.StoneCorridor : oda == "Antre" ? AudioReverbPreset.Stoneroom : oda == "Banyo" ? AudioReverbPreset.Bathroom : oda == "ZeminKoridor" || oda == "UstKoridor" || oda == "ServisMerdiven" ? AudioReverbPreset.Hallway : AudioReverbPreset.Livingroom;
+                    if (yanki.reverbPreset != yp) yanki.reverbPreset = yp;
+                }
                 var w = Yakin(p, out float uz);
                 if (cam != null && w != null) { cam.transform.parent.position = new Vector3(w.x, w.y, w.z); var d = cam.GetComponent<DonguSes>(); if (d != null) d.guc = dis || !firtina ? 0f : 0.7f; }
                 if (yagmur != null)
@@ -102,6 +111,7 @@ namespace KaraKonak
         {
             caktiriyor = true;
             var o = Oyuncu.I; bool dis = o == null || o.oda == "Bahce" || Oyun.I.durum == Durum.Menu;
+            if (ay != null && dis) ay.transform.rotation = Quaternion.Euler(Random.Range(30f, 46f), Random.Range(-38f, 38f), 0f);     // simsek evin onunu aydinlatir
             float[] vurus = guc > 0.7f ? new[] { 1f, 0.25f, 0.8f, 0.1f, 0.5f } : new[] { 0.8f, 0.2f, 0.5f };
             foreach (var v in vurus)
             {
@@ -120,7 +130,7 @@ namespace KaraKonak
                 if (IsikYoneticisi.I != null) IsikYoneticisi.I.Simsek(0.35f * guc * t * t * 15f);
                 yield return null;
             }
-            if (ay != null) ay.intensity = ayGuc;
+            if (ay != null) { ay.intensity = ayGuc; ay.transform.rotation = ayYon; }
             if (IsikYoneticisi.I != null) IsikYoneticisi.I.Simsek(0f);
             caktiriyor = false;
             yield return new WaitForSeconds(gecikme);

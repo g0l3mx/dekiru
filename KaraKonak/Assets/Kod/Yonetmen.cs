@@ -187,9 +187,9 @@ namespace KaraKonak
             ElektrikAyarla(GucVar);
             if (!Oldu("giris")) Isik.ElektrikAyarla(true, i => i.oda == "Antre");
             if (Oldu("telefon")) LambaPatlat("ZeminKoridor", false);
-            var kol = Parca("pano", "Kol"); if (kol != null) kol.localRotation = Quaternion.Euler(Oldu("guc") ? 0f : -62f, 0f, 0f);
+            var kol = Parca("pano", "Kol"); if (kol != null) kol.localRotation = Quaternion.Euler(Oldu("guc") ? 0f : -128f, 0f, 0f);
             var s3 = Parca("pano", "Sigorta3"); if (s3 != null) s3.gameObject.SetActive(Oldu("sigorta_takildi"));
-            var kpk = Parca("pano", "Kapak"); if (kpk != null) kpk.localRotation = Quaternion.Euler(0f, Oldu("pano_gor") ? -118f : 0f, 0f);
+            var kpk = Parca("pano", "Kapak"); if (kpk != null) kpk.localRotation = Quaternion.Euler(0f, Oldu("pano_gor") ? 118f : 0f, 0f);
 
             // kasa
             var nk = E("not_kasa"); if (nk != null) nk.gameObject.SetActive(Oldu("guc"));
