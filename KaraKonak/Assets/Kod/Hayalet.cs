@@ -140,12 +140,12 @@ namespace KaraKonak
         {
             var o = Oyuncu.I; if (o == null || durum == HayaletDurum.Kovala) return;
             sonGorulen = o.transform.position; sonGorme = Time.time; gordu = true;
-            DurumGec(HayaletDurum.Kovala);
+            DurumGec(HayaletDurum.Kovala); kovaladi = true;
             // Once oldugu yerde titreyip ciglik atar; burnunun dibinde fark edilsen bile kacacak bir anin olur
             atilis = ciglik ? Mathf.Lerp(1.25f, 0.4f, Mathf.InverseLerp(2f, 8f, Vector3.Distance(transform.position, o.transform.position))) / Zor : 0f;
             if (ciglik) { Ses.Nokta(Ses.Sec("Ciglik", 3), Kafa, 1f, 45f, Random.Range(0.92f, 1.06f), false); o.Kork(1f); o.Sars(0.35f); ciglikSon = Time.time; }
         }
-        float ciglikSon = -9f, atilis;
+        float ciglikSon = -9f, atilis; bool kovaladi, uzaklas;
 
         // Oyun'dan gelen gurultu: yaricap metre
         public void Duy(Vector3 p, float r)
@@ -241,13 +241,13 @@ namespace KaraKonak
                 if (r.ad == "GizliOda" || r.ad == "NineOdasi" || r.ad == "CatiMerdiven" || r.ad == "ServisMerdiven") continue;
                 if (r.ad == "CatiArasi" && o.oda != "CatiArasi") continue;
                 var d = r.Orta - o.transform.position; d.y *= 2.2f;
-                float p = -d.magnitude * 0.13f + Random.Range(0f, 2.3f) - (r.Icinde(transform.position) ? 1.6f : 0f) - (r.ad == o.oda ? 0.5f : 0f);
+                float p = d.magnitude * (uzaklas ? 0.16f : -0.13f) + Random.Range(0f, 2.3f) - (r.Icinde(transform.position) ? 1.6f : 0f) - (r.ad == o.oda ? 0.5f : 0f);
                 if (p > enP) { enP = p; en = r; }
             }
             for (int i = 0; en != null && i < 6; i++)
             {
                 var b = en.Boyut; var p = en.Orta + new Vector3(Random.Range(-0.38f, 0.38f) * b.x, 0.1f, Random.Range(-0.38f, 0.38f) * b.z);
-                if (Git(p)) return true;
+                if (Git(p)) { uzaklas = false; return true; }
             }
             return false;
         }
@@ -312,7 +312,13 @@ namespace KaraKonak
         void Ara(Oyuncu o, float dt)
         {
             aj.speed = 1.5f * Zor;
-            if (Time.time > araSon) { if (Random.value < 0.55f && !o.Goruyor(Kafa, 0.4f)) Kaybol(Oyun.I.ZorDinlenme * Random.Range(22f, 40f)); else { bekle = 0.5f; turSure = Random.Range(40f, 80f); DurumGec(HayaletDurum.Dolas); } return; }
+            if (Time.time > araSon)
+            {
+                // Izini kaybetti: cogunlukla cekip gider, kalirsa evin uzak bir yerine yurur. Yoksa dolaptan her ciktiginda ayni kovalamaca baslar
+                if (Random.value < (kovaladi ? 0.88f : 0.65f) && !o.Goruyor(Kafa, 0.4f)) Kaybol(Oyun.I.ZorDinlenme * Random.Range(kovaladi ? 32f : 22f, kovaladi ? 55f : 40f));
+                else { bekle = 0.5f; turSure = Random.Range(40f, 80f); DurumGec(HayaletDurum.Dolas); uzaklas = true; }
+                kovaladi = false; return;
+            }
             if (bekle > 0f) { bekle -= dt; aj.isStopped = true; Anim("Bak", 1.15f); return; }
             if (!hedefVar)
             {
