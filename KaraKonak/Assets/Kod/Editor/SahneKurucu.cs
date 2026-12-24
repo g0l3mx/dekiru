@@ -238,7 +238,8 @@ namespace KaraKonak.Kurucu
                 kimlikler[e.id] = k;
                 if (e.golge == 0) foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
                 bool etk = !kullanilmayanTur.Contains(e.tur) || e.sakla == 1 || (e.elektrik == 1 && e.model.StartsWith("Lamba_")) || kullanilan.Contains(e.id);
-                if (e.carp == 1) { var c = g.AddComponent<BoxCollider>(); c.center = k.merkez; c.size = k.boyut; }
+                if (e.carp == 1 && (e.model.StartsWith("Manken") || e.model == "Ortulu_Figur")) { var c = g.AddComponent<CapsuleCollider>(); c.center = k.merkez; c.height = k.boyut.y; c.radius = e.model == "Ortulu_Figur" ? 0.34f : 0.23f; }     // doner ve itilir: kosesiz
+                else if (e.carp == 1) { var c = g.AddComponent<BoxCollider>(); c.center = k.merkez; c.size = k.boyut; }
                 else if (e.carp == 2) { var c = g.AddComponent<CapsuleCollider>(); c.radius = 0.28f / Mathf.Max(0.2f, e.sx); c.height = 5f; c.center = Vector3.up * 2f; }
                 else if (etk) Tetik(k, 0.15f);
                 if (e.elektrik == 0 && e.yanik == 0 && !etk && Durgun(e)) Sabit(g, false);

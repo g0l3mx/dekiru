@@ -141,9 +141,11 @@ namespace KaraKonak
             var o = Oyuncu.I; if (o == null || durum == HayaletDurum.Kovala) return;
             sonGorulen = o.transform.position; sonGorme = Time.time; gordu = true;
             DurumGec(HayaletDurum.Kovala);
+            // Once oldugu yerde titreyip ciglik atar; burnunun dibinde fark edilsen bile kacacak bir anin olur
+            atilis = ciglik ? Mathf.Lerp(1.25f, 0.4f, Mathf.InverseLerp(2f, 8f, Vector3.Distance(transform.position, o.transform.position))) / Zor : 0f;
             if (ciglik) { Ses.Nokta(Ses.Sec("Ciglik", 3), Kafa, 1f, 45f, Random.Range(0.92f, 1.06f), false); o.Kork(1f); o.Sars(0.35f); ciglikSon = Time.time; }
         }
-        float ciglikSon = -9f;
+        float ciglikSon = -9f, atilis;
 
         // Oyun'dan gelen gurultu: yaricap metre
         public void Duy(Vector3 p, float r)
@@ -274,12 +276,19 @@ namespace KaraKonak
 
         void Kovala(Oyuncu o, bool goruyor, float uzak, float dt)
         {
+            if (atilis > 0f)
+            {
+                atilis -= dt; durumBas = Time.time; aj.isStopped = true; DonKi(o.transform.position, dt * 1.8f);
+                Anim(emekler ? "Emekle" : "Bekle", emekler ? 0.4f : 3.2f, 0.12f); Yuz(atilis > 0f ? 1f : 0f);
+                if (goruyor) sonGorulen = o.transform.position;
+                return;
+            }
             float gecen = Time.time - durumBas;
             aj.speed = (emekler ? 1.75f : Mathf.Lerp(2.6f, 3.55f, Mathf.Clamp01(gecen / 2.5f))) * Zor;
             bool sezgi = Time.time - sonGorme < 1.4f;          // koseyi donunce hemen kaybetmez
             if (o.Sakli)
             {
-                if (!sakliyor) { sakliyor = true; gordu = Time.time - sonGorme < 1.5f && Vector3.Distance(transform.position, o.transform.position) < 9f; }
+                if (!sakliyor) { sakliyor = true; gordu = Time.time - sonGorme < Oyun.I.ZorDolap && Vector3.Distance(transform.position, o.transform.position) < 9f; }
                 if (!gordu) { sonGorulen = o.saklandigi.CikisNokta; if (Vector3.Distance(transform.position, sonGorulen) < 3.5f || gecen > 3f) { sakliyor = false; AramayaGec(); return; } }
                 else sonGorulen = o.saklandigi.CikisNokta;
             }

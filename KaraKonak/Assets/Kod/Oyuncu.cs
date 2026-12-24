@@ -194,6 +194,9 @@ namespace KaraKonak
             if (adimYol > adimBoy && cc.isGrounded) { adimYol = 0f; Adim(); }
         }
 
+        // Unity, kapsul bir seye degince cagirir. Mankenler itilebilir
+        void OnControllerColliderHit(ControllerColliderHit h) { if (h.moveDirection.y > -0.5f && Oyun.I != null && Oyun.I.yonetmen != null) Oyun.I.yonetmen.Itildi(h.collider, h.moveDirection); }
+
         static readonly System.Collections.Generic.Dictionary<string, int> adimSayi = new System.Collections.Generic.Dictionary<string, int>
         { ["Tahta"] = 8, ["Hali"] = 6, ["Tas"] = 7, ["Karo"] = 6, ["Cim"] = 6 };
 

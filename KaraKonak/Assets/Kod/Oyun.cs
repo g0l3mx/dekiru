@@ -81,6 +81,8 @@ namespace KaraKonak
         // ------------------------------------------------------------------ zorluk: 0 kolay, 1 normal, 2 kabus
         public float ZorHiz => k.zorluk == 0 ? 0.86f : k.zorluk == 2 ? 1.13f : 1f;
         public float ZorDuyu => k.zorluk == 0 ? 0.72f : k.zorluk == 2 ? 1.25f : 1f;
+        // Dolaba girerken seni son kac saniye icinde gorduyse cekip cikarir; oncesinde koseyi donduysen kurtulursun
+        public float ZorDolap => k.zorluk == 0 ? 0.12f : k.zorluk == 2 ? 0.8f : 0.35f;
         public float ZorDinlenme => k.zorluk == 0 ? 1.6f : k.zorluk == 2 ? 0.6f : 1f;
         public float PilOmru => k.zorluk == 0 ? 460f : k.zorluk == 2 ? 230f : 330f;
 

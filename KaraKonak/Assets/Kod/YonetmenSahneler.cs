@@ -508,6 +508,7 @@ namespace KaraKonak
 
             // Bakmadigin zaman sana donen mankenler ve bebekler
             bakanTara -= dt; if (bakanTara > 0f || !Oyunda) return; bakanTara = 0.25f;
+            for (int i = gecilen.Count - 1; i >= 0; i--) if (gecilen[i] == null || Vector3.Distance(gecilen[i].transform.position, P.transform.position) > 1.3f) { if (gecilen[i] != null && P.cc != null) Physics.IgnoreCollision(gecilen[i], P.cc, false); gecilen.RemoveAt(i); }
             foreach (var k in bakanlar)
             {
                 if (k == null || !k.gameObject.activeInHierarchy) continue;
@@ -526,6 +527,18 @@ namespace KaraKonak
                     if (NavMesh.SamplePosition(h, out var v, 0.3f, NavMesh.AllAreas) && Mathf.Abs(v.position.y - k.transform.position.y) < 0.2f) { k.transform.position = new Vector3(v.position.x, k.transform.position.y, v.position.z); if (ort || Random.value < 0.3f) Ses.Nokta("Gicirti_" + Random.Range(1, 5), k.DunyaMerkez, 0.45f, 9f); }
                 }
             }
+        }
+
+        // Oyuncu mankene yaslanirsa manken gicirdayarak geri kayar; kosede sikisirsa yanindan gecilir. Boylece hicbir zaman yolu kapatamaz
+        float itSes, itSikis; readonly List<Collider> gecilen = new List<Collider>();
+        public void Itildi(Collider c, Vector3 yon)
+        {
+            var k = c.GetComponentInParent<Kimlik>(); if (k == null || !(k.model.StartsWith("Manken") || k.id == "ortulu_1")) return;
+            var d = k.transform.position - P.transform.position; d.y = yon.y = 0f; d = (d.normalized + yon.normalized).normalized; if (d.sqrMagnitude < 0.5f) return;
+            float y = 1.5f * Time.deltaTime;
+            if (!Physics.SphereCast(k.transform.position + Vector3.up * 0.8f, 0.2f, d, out _, y + 0.05f, Katman.KatiMaske, QueryTriggerInteraction.Ignore)) { k.transform.position += d * y; itSikis = 0f; }
+            else if ((itSikis += Time.deltaTime) > 0.3f) { itSikis = 0f; Physics.IgnoreCollision(c, P.cc, true); if (!gecilen.Contains(c)) gecilen.Add(c); }
+            if (Time.time > itSes) { itSes = Time.time + 1.2f; Ses.Nokta("Gicirti_" + Random.Range(1, 5), k.DunyaMerkez, 0.5f, 9f, 1.1f, false); }
         }
 
         void BebekleriCevir(string oda)
