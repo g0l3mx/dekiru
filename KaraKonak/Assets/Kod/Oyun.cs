@@ -281,6 +281,8 @@ namespace KaraKonak
         public static NavMeshData Olustur()
         {
             var kaynak = new List<NavMeshBuildSource>(); var isaret = new List<NavMeshBuildMarkup>();
+            var dis = GameObject.Find("DisCarpisma");        // cati ve bahce: hayalet orada yurumez
+            if (dis != null) isaret.Add(new NavMeshBuildMarkup { root = dis.transform, ignoreFromBuild = true });
             var kutu = new Bounds(new Vector3(11.25f, 3.5f, 8.75f), new Vector3(23.4f, 18f, 18.4f));
             NavMeshBuilder.CollectSources(kutu, Katman.KatiMaske, NavMeshCollectGeometry.PhysicsColliders, 0, isaret, kaynak);
             if (kaynak.Count == 0) return null;

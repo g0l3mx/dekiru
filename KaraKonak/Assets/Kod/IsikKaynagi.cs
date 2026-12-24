@@ -37,10 +37,10 @@ namespace KaraKonak
             golgeli = isik != null && isik.shadows != LightShadows.None;
             alevBoy = new Vector3[alevler.Length];
             for (int i = 0; i < alevler.Length; i++) if (alevler[i] != null) alevBoy[i] = alevler[i].localScale;
-            if (isik != null) isik.enabled = false;
+            if (isik != null) isik.gameObject.SetActive(false);
         }
 
-        public void GolgeYenile() { if (hd != null && golgeli && isik.enabled) hd.RequestShadowMapRendering(); }
+        public void GolgeYenile() { if (hd != null && golgeli && isik.gameObject.activeSelf) hd.RequestShadowMapRendering(); }
 
         // IsikYoneticisi cagirir. yakin: bu isik su an hesaplansin mi
         public void Guncelle(float dt, bool yakin)
@@ -55,7 +55,8 @@ namespace KaraKonak
             if (isik != null)
             {
                 bool ac = yakin && g > guc * 0.004f;
-                if (isik.enabled != ac) isik.enabled = ac;
+                // Neden nesnenin tamami: yalniz isigi kapatsak golgesi bellekte yer tutmaya devam eder
+                if (isik.gameObject.activeSelf != ac) isik.gameObject.SetActive(ac);
                 if (ac && Mathf.Abs(g - onceki) > guc * 0.004f) { isik.intensity = g; onceki = g; }
             }
             bool a = yan && carpan > 0.25f;
