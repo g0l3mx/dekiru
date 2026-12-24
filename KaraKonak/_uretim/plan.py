@@ -89,7 +89,7 @@ KEMERLER = [
 PENCERELER = [
  P('Salon_B1','x',0,1.95,'zemin'), P('Salon_B2','x',0,7.05,'zemin'),
  P('Salon_G1','y',0,2.3,'zemin'), P('Salon_G2','y',0,5.2,'zemin'),
- P('Kut_G1','y',0,17.4,'zemin'), P('Kut_G2','y',0,20.2,'zemin'), P('Kut_D1','x',22.5,4.4,'zemin'),
+ P('Kut_G1','y',0,17.4,'zemin'), P('Kut_G2','y',0,20.2,'zemin'), P('Kut_D1','x',22.5,1.9,'zemin'),
  P('Antre_G1','y',0,8.95,'zemin',g=0.8,a=0.5,u=2.6), P('Antre_G2','y',0,13.55,'zemin',g=0.8,a=0.5,u=2.6),
  P('Antre_U1','y',0,9.1,'ust',g=1.1,a=0.35,u=2.75), P('Antre_U2','y',0,11.25,'ust',g=1.3,a=0.35,u=2.75), P('Antre_U3','y',0,13.4,'ust',g=1.1,a=0.35,u=2.75),
  P('Kor_B','x',0,10.1,'zemin',g=1.0,a=0.7,u=2.7), P('Kor_D','x',22.5,10.1,'zemin',g=1.0,a=0.7,u=2.7),
