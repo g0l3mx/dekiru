@@ -70,6 +70,15 @@ namespace KaraKonak.Kurucu
                 ik.tur = IsikTur.Ampul; ik.guc = a.guc; ik.isik = Isik(t, "Isik", LightType.Point, yer, a.guc, a.menzil, Akkor, a.golge, 0.05f, a.sis);
                 ik.acikMalzeme = mal.ampulAcik; ik.kapaliMalzeme = mal.ampulKapali;
                 ik.ampuller = t.GetComponentsInChildren<Renderer>(true).Where(r => r.sharedMaterials.Contains(mal.ampulKapali)).ToArray();
+                if (ik.ampuller.Length == 0 && mal.abajur.TryGetValue(e.model, out var abajur))      // kumas abajur: ampulu degil, abajurun kendisi isildar
+                {
+                    ik.acikMalzeme = abajur; ik.kapaliMalzeme = mal.Bul(e.model); ik.ampuller = t.GetComponentsInChildren<Renderer>(true).Where(r => r.sharedMaterials.Contains(ik.kapaliMalzeme)).ToArray();
+                }
+                else if (ik.ampuller.Length == 0)                                                   // metal baslik: icine cam ampul konur
+                {
+                    var c = new GameObject("CamAmpul"); c.transform.SetParent(t, false); c.transform.localPosition = top + Vector3.down * (e.model == "Sarkit" ? 0.045f : 0f); c.transform.localScale = new Vector3(0.062f, 0.072f, 0.062f);
+                    c.AddComponent<MeshFilter>().sharedMesh = mal.ampulOrgu; var r = c.AddComponent<MeshRenderer>(); r.sharedMaterial = mal.ampulKapali; r.shadowCastingMode = ShadowCastingMode.Off; ik.ampuller = new Renderer[] { r };
+                }
                 if (ik.ampuller.Length == 0) SahneKurucu.Uyar("Ampulu bulunamayan lamba: " + e.id);
                 lamba++;
             }

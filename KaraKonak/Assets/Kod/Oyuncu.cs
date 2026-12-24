@@ -292,9 +292,10 @@ namespace KaraKonak
                 e = Ara(0f);
                 if (e == null) e = Ara(0.11f);
             }
-            if (e != aktif) { if (aktif != null) aktif.dolan = 0f; aktif = e; basili = 0f; }
+            bool yeni = e != aktif;
+            if (yeni) { if (aktif != null) aktif.dolan = 0f; aktif = e; basili = 0f; }
             if (Arayuz.I != null) Arayuz.I.Ipucu(aktif != null ? aktif.Ipucu : null, aktif != null && aktif.basiliSure > 0f ? basili / aktif.basiliSure : 0f, aktif != null && aktif.basiliSure > 0f);
-            if (aktif == null) return;
+            if (aktif == null || yeni) return;       // notu kapatan E, ayni karede notu yeniden acmasin
             if (aktif.basiliSure > 0f)
             {
                 basili = Girdi.EtkilesBasili ? basili + dt : Mathf.Max(0f, basili - dt * 3f);
