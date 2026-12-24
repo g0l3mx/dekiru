@@ -155,8 +155,13 @@ namespace KaraKonak
         {
             float t = aciklik * aciklik * (3f - 2f * aciklik);
             transform.localRotation = Quaternion.Euler(0f, acikAci * t, 0f) * kapaliDonus;
-            // Acilan kanat oyuncuyu sikistirmasin: yalniz tam kapaliyken kati
-            if (govde != null && Oyuncu.I != null && Oyuncu.I.cc != null) Physics.IgnoreCollision(govde, Oyuncu.I.cc, aciklik > 0.03f);
+            CarpismaAyarla();
         }
+
+        // Acilan kanat oyuncuyu sikistirmasin: yalniz tam kapaliyken kati
+        void CarpismaAyarla() { if (govde != null && Oyuncu.I != null && Oyuncu.I.cc != null) Physics.IgnoreCollision(govde, Oyuncu.I.cc, aciklik > 0.03f); }
+
+        // Oyuncunun kapsulu kapatilip acilinca (dolap, isinlanma) Unity bu ayari unutur; o zaman bastan kurulur
+        public static void CarpismaYenile() { foreach (var k in hepsi) if (k != null) k.CarpismaAyarla(); }
     }
 }

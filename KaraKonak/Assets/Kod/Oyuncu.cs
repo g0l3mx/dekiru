@@ -20,6 +20,8 @@ namespace KaraKonak
         [Header("Hareket (m/sn)")]
         public float yurume = 2.05f, kosma = 3.95f, egilme = 1.15f;
         public float boyAyakta = 1.76f, boyEgik = 1.08f;
+        // Unity basamak payini boyun ustune ekler; carpisma kapsulu bu yuzden goz hizasindan kisa. Yoksa 2 m'lik kapilarda takilirsin.
+        const float KafaPayi = 0.20f;
 
         [System.NonSerialized] public bool kilitli;          // sahne/konusma sirasinda hareket yok
         [System.NonSerialized] public bool bakisKilitli;
@@ -47,7 +49,7 @@ namespace KaraKonak
             var g = new GameObject("Oyuncu") { layer = Katman.Oyuncu, tag = "Player" };
             var o = g.AddComponent<Oyuncu>();
             o.cc = g.AddComponent<CharacterController>();
-            o.cc.height = o.boyAyakta; o.cc.center = Vector3.up * (o.boyAyakta * 0.5f); o.cc.radius = 0.27f; o.cc.stepOffset = 0.33f; o.cc.slopeLimit = 55f; o.cc.skinWidth = 0.04f; o.cc.minMoveDistance = 0f;
+            o.cc.height = o.boyAyakta - KafaPayi; o.cc.center = Vector3.up * (o.cc.height * 0.5f); o.cc.radius = 0.27f; o.cc.stepOffset = 0.25f; o.cc.slopeLimit = 55f; o.cc.skinWidth = 0.04f; o.cc.minMoveDistance = 0f;
 
             o.bas = new GameObject("Bas").transform; o.bas.SetParent(g.transform, false); o.bas.localPosition = Vector3.up * (o.boyAyakta - 0.12f);
             var k = new GameObject("Kamera") { tag = "MainCamera" }; k.transform.SetParent(o.bas, false);
@@ -117,7 +119,7 @@ namespace KaraKonak
 
         public void Isinla(Vector3 p, float y)
         {
-            cc.enabled = false; transform.position = p; yaw = y; pitch = 0f; transform.rotation = Quaternion.Euler(0, y, 0); hizYatay = Vector3.zero; dikeyHiz = 0f; cc.enabled = true;
+            cc.enabled = false; transform.position = p; yaw = y; pitch = 0f; transform.rotation = Quaternion.Euler(0, y, 0); hizYatay = Vector3.zero; dikeyHiz = 0f; cc.enabled = true; Kapi.CarpismaYenile();
             bas.localRotation = Quaternion.identity;
         }
 
@@ -182,7 +184,7 @@ namespace KaraKonak
             cc.Move((hizYatay + Vector3.up * dikeyHiz) * dt);
             if (transform.position.y < -14f) Isinla(new Vector3(11.25f, 0.2f, 3f), yaw);      // guvenlik: haritadan dusme
 
-            float boy = Mathf.MoveTowards(cc.height, egik ? boyEgik : boyAyakta, dt * 3.2f);
+            float boy = Mathf.MoveTowards(cc.height, (egik ? boyEgik : boyAyakta) - KafaPayi, dt * 3.2f);
             cc.height = boy; cc.center = Vector3.up * (boy * 0.5f);
 
             var fark = transform.position - once; fark.y = 0f;
@@ -206,7 +208,7 @@ namespace KaraKonak
 
         void BasGuncelle(float dt)
         {
-            float yuk = (saklandigi != null ? saklandigi.gozYuksek : cc.height) - 0.12f;
+            float yuk = (saklandigi != null ? saklandigi.gozYuksek : cc.height + KafaPayi) - 0.12f;
             float gen = saklandigi != null ? 0f : egik ? 0.012f : kosuyor ? 0.042f : 0.022f;
             float faz = sallan * (kosuyor ? 4.6f : 6.6f);
             float hiz01 = Mathf.Clamp01(hizYatay.magnitude / 2f);
