@@ -303,7 +303,7 @@ namespace KaraKonak
             notKagit.rectTransform.sizeDelta = new Vector2(w, h);
             var f = Yukle(n.yazi); int boy = Mathf.RoundToInt(n.boyut * o); notYazi.font = f; notYazi.fontSize = boy;
             notYazi.color = n.yazi == "ElYazisi" ? new Color(0.10f, 0.10f, 0.20f) : n.yazi == "Cocuk" ? new Color(0.22f, 0.10f, 0.10f) : Murekkep;
-            string s = n.sayfalar[Mathf.Clamp(notSayfa, 0, n.sayfalar.Length - 1)];
+            string s = Oyun.I.yonetmen.deg.Doldur(n.sayfalar[Mathf.Clamp(notSayfa, 0, n.sayfalar.Length - 1)]);
             if (n.kagit == "Kagit_Gazete" && s.IndexOf('\n') > 0 && s.IndexOf('\n') < 45) { int i = s.IndexOf('\n'); s = "<size=" + Mathf.RoundToInt(boy * 1.5f) + ">" + s.Substring(0, i) + "</size>" + s.Substring(i); }
             // Cizgili kagitlarda yazi satirlara otursun
             float cizgi = n.kagit == "Kagit_El" ? 46f * o : n.kagit == "Kagit_Gunluk" ? 44f * o : 0f, ust = 105f * o, dogal = f.lineHeight * (boy / (float)Mathf.Max(1, f.fontSize));

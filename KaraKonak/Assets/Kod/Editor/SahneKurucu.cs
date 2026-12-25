@@ -221,7 +221,7 @@ namespace KaraKonak.Kurucu
 
         // ------------------------------------------------------------------ esyalar
         // Oyuncunun E ile kullandiklari (turu bos olsa da)
-        static readonly HashSet<string> kullanilan = new HashSet<string> { "besik", "saat_antre", "ocak", "kuvet", "kazan", "pano", "tablo_kasa", "kasa", "muzik_kutusu", "gramofon", "telefon", "fener", "sunak", "sac_yuvasi", "bebek_kurdele", "gunluk" };
+        static readonly HashSet<string> kullanilan = new HashSet<string> { "besik", "saat_antre", "ocak", "kuvet", "kazan", "pano", "tablo_kasa", "kasa", "muzik_kutusu", "gramofon", "telefon", "fener", "sunak", "sac_yuvasi", "bebek_kurdele", "gunluk", "piyano", "palto_antre", "fici_tebesir" };
         static readonly HashSet<string> kullanilmayanTur = new HashSet<string> { "", "ortulu", "manken", "nine", "at", "top" };
 
         static void Esyalar()
@@ -322,7 +322,7 @@ namespace KaraKonak.Kurucu
         static void Karakterler()
         {
             var g = new GameObject("EvVerisi"); veri = g.AddComponent<EvVerisi>(); veri.yerlesimJson = v.yerlesimT; veri.kapilarJson = v.kapilarT; veri.pencerelerJson = v.pencerelerT;
-            veri.ampulKapali = mal.ampulKapali; veri.ampulAcik = mal.ampulAcik; veri.yagmurMalzemesi = mal.yagmur; veri.korMalzemesi = mal.kor; veri.fenerCerezi = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Dokular/Fener_Cerezi.png"); veri.hacim = isik.hacim; veri.ay = isik.ay;
+            veri.ampulKapali = mal.ampulKapali; veri.ampulAcik = mal.ampulAcik; veri.yagmurMalzemesi = mal.yagmur; veri.korMalzemesi = mal.kor; veri.tebesir = mal.Bul("Tebesir"); veri.fenerCerezi = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Dokular/Fener_Cerezi.png"); veri.hacim = isik.hacim; veri.ay = isik.ay;
             veri.fenerModeli = Kalip("El_Feneri", ModelBul("Esya", "El_Feneri"), false); veri.hayaletModeli = Kalip("Hayalet", ModelBul("Karakter", "Hayalet"), true); veri.hayaletKontrol = Hareketler();
             var o = Oyuncu.Olustur(veri); o.transform.position = new Vector3(11.25f, -1.35f, -15f); Hayalet.Olustur(veri).transform.position = new Vector3(11.25f, -30f, 0f);
             new GameObject("Oyun").AddComponent<Oyun>();
@@ -365,7 +365,7 @@ namespace KaraKonak.Kurucu
         static void Denetle()
         {
             foreach (var s in mal.eksikMalzeme.Take(12)) Uyar("Malzeme bulunamadi: " + s); foreach (var s in mal.eksikDoku.Take(12)) Uyar("Doku bulunamadi: " + s);
-            foreach (var id in new[] { "fener", "anahtar_bodrum", "pano", "sigorta", "gramofon", "not_kasa", "tablo_kasa", "kasa", "anahtar_nine", "telefon", "gunluk", "cuvaldiz", "bebek_kurdele", "sac_yuvasi", "kuvet", "sunak", "nine_a", "nine_b" }) if (!kimlikler.ContainsKey(id)) hatalar.Add("Gorev esyasi eksik: " + id);
+            foreach (var id in new[] { "fener", "anahtar_bodrum", "pano", "sigorta", "gramofon", "not_kasa", "tablo_kasa", "kasa", "anahtar_nine", "telefon", "gunluk", "cuvaldiz", "bebek_kurdele", "sac_yuvasi", "kuvet", "besik", "piyano", "palto_antre", "ocak", "saat_antre", "fici_tebesir", "manken_1", "manken_2", "manken_3", "sunak", "nine_a", "nine_b" }) if (!kimlikler.ContainsKey(id)) hatalar.Add("Gorev esyasi eksik: " + id);
             if (kimlikler.Count < v.yer.esyalar.Length) hatalar.Add("Bazi esyalar yerlestirilemedi: " + kimlikler.Count + " / " + v.yer.esyalar.Length);
             var gor = SceneView.lastActiveSceneView; if (gor != null) { gor.LookAt(new Vector3(11.25f, 2.5f, -2f), Quaternion.Euler(6f, 0f, 0f), 13f); gor.Repaint(); }
         }

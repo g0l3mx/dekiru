@@ -81,7 +81,13 @@ def hayalet():
     s=7.0; T=zmn(s); f0=np.interp(T,[0,1.2,1.4,2.6,2.9,4.3,4.6,6.2,7],[430,395,440,360,450,340,400,310,290])*(1+0.02*np.sin(2*np.pi*5.3*T)); en=np.interp(T,[0,0.2,1.1,1.35,1.5,2.5,2.8,3.0,4.2,4.5,4.7,6.0,7],[0,1,0.5,0,1,0.4,0,0.9,0.3,0,0.8,0.2,0]); v=formant(girtlak(f0,0.03,8,0.65,0.15)+0.10*gur(s,8),[620,1150,2700,3600],[130,160,240,300]); yaz('Aglama',yanki(v/np.abs(v).max()*en,3.0,0.55,2400),guc=-22)
 def oyuncu():
     T=zmn(0.95); h=kat((gum(0.4,70,38,0.075,1,0.05),0,1),(gum(0.4,62,34,0.065,2,0.04),0.26,0.75)); yaz('Kalp',alt(h,220),guc=-14); x=E('5-238492-A-23'); yaz('Nefes_Yorgun',dongu(alt(doldur(x,9,0.25,1),6000),0.4),guc=-24); x=E('3-166125-A-23'); yaz('Nefes_Korku',dongu(alt(doldur(x,12,0.25,2),6000),0.4),guc=-24); x=E('3-112557-B-23'); yaz('Irkilme_1',x[:int(1.2*SR)]*zarf(min(len(x),int(1.2*SR)),0.01,0.3),guc=-19); x=E('3-112557-A-23'); yaz('Irkilme_2',x[:int(1.0*SR)]*zarf(int(1.0*SR),0.01,0.3),guc=-19); T=zmn(3.0); yaz('Cinlama',(np.sin(2*np.pi*3950*T)+0.5*np.sin(2*np.pi*4010*T))*np.exp(-T/1.1)*np.minimum(1,T/0.3),guc=-30)
-G=dict(ortam=ortam,adim=adim,kapi=kapi,esya=esya,gok=gok,hayalet=hayalet,oyuncu=oyuncu)
+def nefes():
+    x=E('2-54961-A-23'); q=perde(x[:int(1.0*SR)],1.25)[::-1]; q=q*np.linspace(0,1,len(q))**0.7; q[-int(0.05*SR):]*=np.linspace(1,0,int(0.05*SR)); yaz('Nefes_Tut',alt(q,7000),guc=-21)
+    y=E('2-54962-A-23'); yaz('Nefes_Birak',alt(perde(y,1.12)*zarf(len(perde(y,1.12)),0.02,0.5),6500),guc=-21); k=E('3-112557-B-23'); p=E('3-112557-A-23'); e=nd.uniform_filter1d(p**2,int(0.1*SR)); a=max(0,int(e.argmax())-int(0.12*SR)); yaz('Nefes_Patla',kat((perde(y[:int(0.55*SR)],1.05)*zarf(int(0.55*SR/1.05),0.004,0.2),0,1.1),(p[a:a+int(0.9*SR)]*zarf(len(p[a:a+int(0.9*SR)]),0.01,0.3),0.42,0.9),(k*zarf(len(k),0.02,0.5),1.15,0.6)),guc=-17)
+    g=perde(E('4-107122-A-33')[int(0.9*SR):int(3.5*SR)],0.86); yaz('Dolap_Arala',yanki(kat((gum(0.2,150,90,0.04,3),0,0.35),(g*zarf(len(g),0.25,0.6),0.12,0.8)),0.5,0.14),guc=-20)
+    km=lambda s,t:bant(gur(s,t)*nd.gaussian_filter1d((R(t+9).random(int(s*SR))>0.9992).astype(float),900)*900,160,2600)*zarf(int(s*SR),0.08,0.3); yaz('Kumas',km(1.4,3)+0.5*alt(km(1.4,8),500),guc=-23)
+    s=5.6; T=zmn(s); f0=np.interp(T,[0,1.2,2.6,4.6,5.15,s],[1250,1500,2320,2420,2350,1300])*(1+0.012*np.sin(2*np.pi*17*T)+0.006*np.sin(2*np.pi*5.3*T)); ph=2*np.pi*np.cumsum(f0)/SR; w=np.interp(T,[0,1.0,2.4,4.7,5.1,s],[0,0.10,0.8,1,0.55,0]); hs=bant(gur(s,4),1800,7500)*np.interp(T,[0,0.8,4.8,s],[0,0.5,0.8,0]); yaz('Caydanlik',yanki((np.sin(ph)+0.32*np.sin(2*ph+0.4)+0.12*np.sin(3*ph))*w*(1+0.25*alt(gur(s,6),30)/0.03*0.03)+hs*0.16,1.3,0.28,4200),guc=-19)
+G=dict(nefes=nefes,ortam=ortam,adim=adim,kapi=kapi,esya=esya,gok=gok,hayalet=hayalet,oyuncu=oyuncu)
 def _c(g):
     try: G[g](); return g,'tamam',sorted(KUL)
     except Exception as h: import traceback; return g,repr(h)[:200]+' satir '+str([t.lineno for t in traceback.extract_tb(h.__traceback__)]),[]

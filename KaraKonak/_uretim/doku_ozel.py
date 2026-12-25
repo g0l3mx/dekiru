@@ -93,6 +93,12 @@ def cikartmalar():
         for i in range(60): np.maximum(k,np.roll(m,i*4,0)*(ak>0.80)*(i<ak*70-10),out=k)
         k=yumusak(bulanik(k,1.4),0.3,0.7)*(0.72+0.28*yumusak(gurultu(n,40,1.8,seed=s+1),-1.1,0.4)); ham(ad,np.dstack([np.ones((n,n,3),np.float32)*srgb(renk(c)),k*0.93]),png=True,klasor='Cikartma')
     yaziduvar('Yazi_Igne',['iğnem','nerede'],21); yaziduvar('Yazi_Bakma',['aynaya','bakma'],22); yaziduvar('Yazi_Uyuma',['ışık sönünce','sayma'],23,'#0b0908',230)
+def tebesir():
+    """0-9 rakamlari yan yana (her biri genisligin onda biri): fici kapagina tebesirle yazilan yil"""
+    b=256; im=Image.new('L',(b*10,b*2),0); d=ImageDraw.Draw(im); f=ImageFont.truetype(os.path.dirname(KOK)+'/Resources/Yazi/Cocuk.ttf',int(b*1.75))
+    for i in range(10):
+        q=Image.new('L',(b*3,b*2),0); ImageDraw.Draw(q).text((b*1.5,b*1.02),str(i),font=f,fill=255,anchor='mm'); k=q.getbbox(); q=q.crop(k); s=min((b-34)/q.width,(b*2-60)/q.height); q=q.resize((int(q.width*s),int(q.height*s)),Image.LANCZOS); im.paste(255,(i*b+(b-q.width)//2,b-q.height//2),q)
+    m=np.asarray(im,np.float32)/255; n=2560; g=gurultu(n,5,1.2,seed=41)[:b*2]; g2=gurultu(n,34,1.8,seed=42)[:b*2]; x=np.arange(n)[None,:]; m=bulanik(m,2.2)*yumusak(g*0.9+g2*0.45,-1.05,0.55)+bulanik(m,16)*0.10; ham('Tebesir',np.dstack([np.ones((b*2,n,3),np.float32)*srgb(renk('#d9d5c8')),np.clip(m,0,1)*0.92]),png=True,klasor='Cikartma'); p=f'{KOK}/Cikartma/Tebesir_R.png'; Image.open(p).resize((1024,256),Image.LANCZOS).save(p,optimize=True)
 def notlar():
     def kagit(n,m,s,c='#c8b48a'): g=gurultu(max(n,m),max(n,m)/3,2.1,seed=s)[:n,:m]; g2=gurultu(max(n,m),6,1.3,seed=s+1)[:n,:m]; y,x=np.mgrid[0:1:n*1j,0:1:m*1j]; ke=np.minimum(np.minimum(x,1-x)*m,np.minimum(y,1-y)*n)/n; R=np.ones((n,m,3),np.float32)*renk(c); R=kar(R,renk('#7a5426'),np.clip(yumusak(-ke+0.05+g*0.02,0,0.08)*0.75+yumusak(g,0.4,2.2)*0.4,0,1)); 
     # kagit govdesi: kat izleri
@@ -121,4 +127,4 @@ def dunya():
     n=1024; g=gurultu(n,n/3,1.9,seed=88)[:512]; d=gurultu(n,40,1.6,seed=89)[:512]; la=np.linspace(-1,1,512)[:,None]; m=yumusak(g+0.25*d-0.25+0.5*np.abs(la)**6,-0.03,0.03); R=kar(np.ones((512,n,3),np.float32)*renk('#5e6a5a'),renk('#9a7c4a'),m); ky=np.clip(1-np.abs(bulanik(m,2)-0.5)*4,0,1); R=kar(R,renk('#2a1c10'),ky*0.8); x=np.arange(n)[None,:]; y=np.arange(512)[:,None]; iz=np.maximum((x%85<2),(y%64<2)).astype(np.float32); R=kar(R,renk('#2a1c10'),iz*0.35); R*=(0.72+0.10*d)[...,None]; ham('Dunya',srgb(np.clip(R,0,1)))
 if __name__=='__main__':
     import multiprocessing as mp
-    J=[dunya,kitaplar,kadran,ag,cikartmalar,notlar,etiket]; J=[j for j in J if len(sys.argv)<2 or j.__name__ in sys.argv[1:]]; P=[mp.get_context('fork').Process(target=j) for j in J]; [p.start() for p in P]; [p.join() for p in P]; print([p.exitcode for p in P])
+    J=[tebesir,dunya,kitaplar,kadran,ag,cikartmalar,notlar,etiket]; J=[j for j in J if len(sys.argv)<2 or j.__name__ in sys.argv[1:]]; P=[mp.get_context('fork').Process(target=j) for j in J]; [p.start() for p in P]; [p.join() for p in P]; print([p.exitcode for p in P])

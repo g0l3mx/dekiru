@@ -24,12 +24,14 @@ namespace KaraKonak
     [Serializable] public class ModelV { public string ad; public float[] alev, ampul; }
     [Serializable] public class IsikV { public string tur, id, oda; public float x, y, z, guc; }
     [Serializable] public class CikartmaV { public string ad, oda; public float x, y, z, nx, ny, nz, en, boy, don, guc; }
+    // Her oyunda degisen yerler: "hedef" grubundaki esyalar bu noktalara dagitilir. "esya" doluysa o esyanin asil yeridir
+    [Serializable] public class NoktaV { public string hedef, ad, esya, oda; public float x, y, z, qx, qy, qz, qw; }
     [Serializable] public class HaliV { public string ad, oda; public float x, y, z, en, boy, don; }
 
     [Serializable] public class YerlesimV
     {
         public OdaV[] odalar; public EsyaV[] esyalar; public ModelV[] modeller;
-        public IsikV[] isiklar; public CikartmaV[] cikartmalar; public HaliV[] halilar;
+        public IsikV[] isiklar; public CikartmaV[] cikartmalar; public HaliV[] halilar; public NoktaV[] noktalar;
     }
 
     [Serializable] public class KapiV { public string ad, nesne, kilit, stil; public float x, y, z, aci, en, boy, ux, uz; }

@@ -130,7 +130,7 @@ namespace KaraKonak
         void Ayarla(float h, float sure) { hedef = Mathf.Clamp01(h); hiz = Mathf.Abs(hedef - aciklik) / Mathf.Max(0.05f, sure); if (hiz < 0.05f) hiz = 0.5f; }
 
         // Kayittan yuklerken: ses ve hareket olmadan
-        public void Hemen(bool ac) { acik = ac; hedef = aciklik = ac ? 1f : 0f; Uygula(); if (es != null && anaKanat) es.Hemen(ac); }
+        public void Hemen(bool ac, float oran = 1f) { acik = ac; hedef = aciklik = ac ? oran : 0f; Uygula(); if (es != null && anaKanat) es.Hemen(ac, oran); }
 
         void Update()
         {

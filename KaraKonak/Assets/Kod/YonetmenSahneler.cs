@@ -28,7 +28,7 @@ namespace KaraKonak
             Ekle("kutu", () => Odada("UstKoridor") && Oldu("olay_ebeveyn"), MuzikKutusuBaslar, false);
             Ekle("ebeveyn", () => Odada("EbeveynOdasi"), () => Bos(), false);
             Ekle("giyinme", () => Odada("GiyinmeOdasi"), GiyinmeAyna, false);
-            Ekle("ayna", () => Oldu("al_anahtar_cati") && Odada("Banyo") && Uzak("ayna_banyo") < 2.1f && Bakiyor("ayna_banyo", 0.80f, 4f), AynaKorku);
+            Ekle("ayna", () => (Oldu("al_anahtar_cati") || (deg.cati != "kuvet" && Oldu("gunluk"))) && Odada("Banyo") && Uzak("ayna_banyo") < 2.1f && Bakiyor("ayna_banyo", 0.80f, 4f), AynaKorku);
             Ekle("nine_oda", () => Odada("NineOdasi") && !Oldu("gunluk"), () => Bos(), false);
             Ekle("cati", () => Odada("CatiArasi"), CatiGiris, false);
             // --- son
@@ -72,10 +72,39 @@ namespace KaraKonak
             yield return B(1.8f);
             ElektrikAyarla(false); Ses.Duz("Elektrik_Git", 0.8f);
             yield return B(1.6f);
-            Ses.Nokta("Saat_Vurus3", Yer("saat_antre", new Vector3(7.75f, 1.6f, 4.1f)), 1f, 34f, 1f, false);
+            StartCoroutine(SaatVur());
             yield return B(2f);
             Arayuz.Mesaj("Elektrik gitti. Konsolun üstünde bir fener var.", 5f);
             O.Kaydet();
+        }
+
+        // Giristeki saat, durdugu saati calar
+        IEnumerator SaatVur()
+        {
+            var y = Yer("saat_antre", new Vector3(7.75f, 1.6f, 4.1f)); if (deg.saat == 3) { Ses.Nokta("Saat_Vurus3", y, 1f, 34f, 1f, false); yield break; }
+            for (int i = 0; i < deg.saat; i++) { Ses.Nokta("Saat_Vurus", y, 1f, 34f, 1f, false); yield return B(1.9f); }
+        }
+
+        void SaatKur()
+        {
+            var a = Parca("saat_antre", "Akrep"); if (a != null) a.localRotation = Quaternion.Euler(0f, 0f, -30f * (deg.saat + deg.dakika / 60f)) * a.localRotation;
+            var y = Parca("saat_antre", "Yelkovan"); if (y != null) y.localRotation = Quaternion.Euler(0f, 0f, -6f * deg.dakika) * y.localRotation;
+        }
+
+        // Fici kapagina tebesirle yil yazar. Her rakam, rakam dokusundan kesilmis kucuk bir kare
+        void TebesirYaz(string id, string yazi)
+        {
+            var k = E(id); if (k == null || EvVerisi.I == null || EvVerisi.I.tebesir == null) return;
+            var g = new GameObject("Tebesir"); g.transform.SetParent(k.transform, false); g.transform.localPosition = new Vector3(0f, 0.365f, -0.4125f);
+            var v = new List<Vector3>(); var nr = new List<Vector3>(); var uv = new List<Vector2>(); var u = new List<int>(); const float en = 0.088f, boy = 0.145f;
+            for (int i = 0; i < yazi.Length; i++)
+            {
+                float x = (i - (yazi.Length - 1) * 0.5f) * en, d = (yazi[i] - '0') * 0.1f, e = Mathf.Sin(i * 2.3f + 1f) * 0.007f; int b = v.Count;
+                foreach (var c in new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) }) { v.Add(new Vector3(x + (c.x - 0.5f) * en, (c.y - 0.5f) * boy + e, 0f)); nr.Add(Vector3.back); uv.Add(new Vector2(d + c.x * 0.1f, c.y)); }
+                u.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 });
+            }
+            var m = new Mesh { name = "Tebesir" }; m.SetVertices(v); m.SetNormals(nr); m.SetUVs(0, uv); m.SetTriangles(u, 0); m.RecalculateBounds();
+            g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = EvVerisi.I.tebesir; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         void FenerAl()
@@ -138,7 +167,7 @@ namespace KaraKonak
             if (Oldu("sigorta_takildi")) { Oynat(ElektrikVer()); return; }
             var kpk = Parca("pano", "Kapak"); if (!Oldu("pano_gor")) { StartCoroutine(Don(kpk, Quaternion.Euler(0f, 118f, 0f), 0.7f)); Ses.Nokta("Dolap_Ac", Yer("pano", P.Goz), 0.7f, 9f, 1.3f, false); }
             O.Bayrak("pano_gor");
-            if (!O.Var("sigorta")) { Arayuz.Mesaj("Üçüncü sigorta yok. Yedeği depoda olmalı.", 4.5f); return; }
+            if (!O.Var("sigorta")) { Arayuz.Mesaj("Üçüncü sigorta yok. " + (Oldu("oku_not_kazan") ? "Yedeği " + Metinler.Yer[deg.sigorta] + " olmalı." : "Yedeğinin yeri buralarda bir notta yazıyordur."), 4.5f); return; }
             O.Sil("sigorta"); O.Bayrak("sigorta_takildi"); Ses.Nokta("Sigorta_Tak", Yer("pano", P.Goz), 0.9f, 9f, 1f, false);
             var s = Parca("pano", "Sigorta3"); if (s != null) s.gameObject.SetActive(true);
             O.Kaydet();
@@ -154,8 +183,20 @@ namespace KaraKonak
         {
             yield return B(0.8f); P.fenerBozuk = 3.4f; Ses.Duz("Fener_Bitti", 0.7f);
             yield return B(1.1f); Fisilda(3, 1f); P.Kork(0.8f);
-            var k = Kapi.Bul("Servis_Depo"); if (k != null && k.acik) { yield return B(1.0f); k.Carp(); }
+            var k = YakinKapi(12f); if (k != null && k.acik) { yield return B(1.0f); k.Carp(); }
             yield return B(2.6f); if (k != null && !k.acik) { Ses.Nokta("Kapi_Tiklama_1", k.Orta, 0.8f, 16f, 0.9f); }
+        }
+
+        // Ayni katta, kilitli olmayan en yakin kapi (acik olan once gelir)
+        Kapi YakinKapi(float enCok)
+        {
+            Kapi en = null; float enD = 99f;
+            foreach (var k in Kapi.Hepsi)
+            {
+                if (k == null || !k.AnaKanat || k.kilitli || Mathf.Abs(k.Orta.y - P.Goz.y) > 1.6f) continue;
+                float d = Vector3.Distance(k.Orta, P.Goz); if (d < enCok && d + (k.acik ? 0f : 30f) < enD) { en = k; enD = d + (k.acik ? 0f : 30f); }
+            }
+            return en;
         }
 
         IEnumerator ElektrikVer()
@@ -208,7 +249,8 @@ namespace KaraKonak
 
         void TabloKullan()
         {
-            if (!Oldu("oku_not_kasa")) { Arayuz.Mesaj("Aile resmi. Çerçevedeki plakette “Karalar, 1891” yazıyor.", 5f); return; }
+            // Plaketteki yil sifre ise once okunur; resim ancak ondan sonra cekilir (yoksa sifre bir daha gorulemezdi)
+            if (!Oldu("oku_not_kasa") || (deg.ipucu == "tablo" && !Oldu("gor_ipucu"))) { IpucuGor("tablo"); Arayuz.Mesaj("Aile resmi. Çerçevedeki plakette “Karalar, " + deg.plaket + "” yazıyor.", 5f); return; }
             O.Bayrak("tablo"); Oynat(TabloCek(), false);
         }
 
@@ -233,7 +275,7 @@ namespace KaraKonak
 
         bool KasaDene(string s)
         {
-            if (s != "1891") return false;
+            if (s != deg.sifre) return false;
             O.Bayrak("kasa"); Ses.Nokta("Kasa_Ac", Yer("kasa", P.Goz), 1f, 12f, 1f, false);
             var k = Parca("kasa", "Kapi"); if (k != null) { KadranBagla(k); StartCoroutine(Don(k, Quaternion.Euler(0f, 112f, 0f), 1.4f)); }
             O.Kaydet();
@@ -348,8 +390,7 @@ namespace KaraKonak
         {
             yield return B(1f); Ses.Nokta("Kemik_1", new Vector3(19.5f, 8.4f, 6f), 1f, 22f, 0.9f, false); H.Kaybol(99f);
             yield return B(1.7f); Ses.Nokta("Kemik_2", new Vector3(18f, 8.4f, 6.5f), 1f, 24f, 1f, false);
-            Vector3 p = new Vector3(18.2f, 7.65f, 8.2f); if ((p - P.transform.position).magnitude < 6f) p = new Vector3(11f, 7.65f, 9f);
-            if (H.Belir(p, HayaletDurum.Dolas))
+            if (H.Belir(CatiDogus(), HayaletDurum.Dolas))
             {
                 H.avda = true; H.emekler = true; H.KovalamayaBasla(true); Arayuz.Mesaj("KAÇ!", 3f);
                 Gizle("ortulu_1");
@@ -364,13 +405,73 @@ namespace KaraKonak
             O.Kaydet();
         }
 
-        // ------------------------------------------------------------------ BANYO
+        // Yuva her oyunda baska yerde: o, merdivene oyuncudan uzak bir kosede belirir ki kacmak hep mumkun olsun
+        static readonly Vector3[] catiKose = { new Vector3(18.2f, 7.65f, 8.2f), new Vector3(11f, 7.65f, 9f), new Vector3(9.4f, 7.65f, 13.2f), new Vector3(9.6f, 7.65f, 3.4f), new Vector3(15f, 7.65f, 2.6f) };
+        Vector3 CatiDogus()
+        {
+            var cik = new Vector3(19f, 4.05f, 10.1f); float ben = YolBoyu(P.transform.position, cik), enP = -99f; var en = catiKose[1];
+            foreach (var p in catiKose)
+            {
+                float u = (p - P.transform.position).magnitude, y = YolBoyu(p, cik); if (u < 4.5f || y > 90f) continue;
+                float puan = Mathf.Min(y - ben, 3f) * 2f - Mathf.Abs(u - 6.5f); if (puan > enP) { enP = puan; en = p; }
+            }
+            return en;
+        }
+
+        NavMeshPath olcuYol;
+        float YolBoyu(Vector3 a, Vector3 b)
+        {
+            if (olcuYol == null) olcuYol = new NavMeshPath();
+            if (!NavMesh.SamplePosition(a, out var v, 1.2f, NavMesh.AllAreas) || !NavMesh.CalculatePath(v.position, b, NavMesh.AllAreas, olcuYol) || olcuYol.status != NavMeshPathStatus.PathComplete) return 99f;
+            float t = 0f; var k = olcuYol.corners; for (int i = 1; i < k.Length; i++) t += Vector3.Distance(k[i - 1], k[i]); return t;
+        }
+
+        // ------------------------------------------------------------------ CATI ANAHTARI: bes yerden birinde, her birinin korkusu ayri
+        void CatiAnahtari(string mesaj) { O.Bayrak("al_anahtar_cati"); O.Al("anahtar_cati"); P.kilitli = false; Arayuz.Mesaj(mesaj, 5f); O.Kaydet(); }
+
+        IEnumerator BesikteAra()
+        {
+            var y = Yer("besik", P.Goz); P.kilitli = true; besikGuc = 1f; Ses.Nokta("Gicirti_4", y, 0.8f, 9f, 1.2f, false);
+            yield return B(1.1f); P.Sars(0.4f); P.Kork(0.7f); Ses.Nokta("Bebek_Aglama", y, 0.9f, 14f, 1f, false);
+            CatiAnahtari("Yastığın altındaki küçük el parmağını bıraktı. Avucunda bir anahtar var.");
+            yield return B(3.6f); P.fenerBozuk = 0.9f; BebekleriCevir("BebekOdasi"); Ses.Nokta("Mirilti", P.Goz - P.Bakis * 1.6f, 0.8f, 8f, 1f, false); P.Kork(0.6f);
+        }
+
+        IEnumerator PiyanodaAra()
+        {
+            var y = Yer("piyano", P.Goz); P.kilitli = true; Ses.Nokta("Piyano_Tel", y, 0.9f, 14f, 1f, false);
+            yield return B(1.1f); P.Sars(0.5f); P.Kork(0.7f); Ses.Nokta("Piyano_Vurus", y, 1f, 22f, 1f, false);
+            CatiAnahtari("Teller parmaklarına dolandı, sonra gevşedi. Avucunda bir anahtar var."); Oynat(PiyanoSonra(), false);
+        }
+
+        // Yanindan uzaklasinca piyano kendi kendine calar
+        IEnumerator PiyanoSonra()
+        {
+            for (float t = 0f; t < 45f && Uzak("piyano") < 3.4f; t += Time.deltaTime) yield return null;
+            yield return B(1.4f); Ses.Nokta("Piyano_Ninni", Yer("piyano", P.Goz), 1f, 28f, 1f, false); P.Kork(0.5f);
+        }
+
+        IEnumerator PaltodaAra()
+        {
+            var y = Yer("palto_antre", P.Goz); P.kilitli = true; Ses.Nokta("Kumas", y, 0.9f, 8f, 1f, false);
+            yield return B(1.1f); P.Sars(0.4f); P.Kork(0.8f); Ses.Nokta("Nefes_Hayalet", y, 1f, 9f, 1f, false);
+            CatiAnahtari("Cepteki el seninkini sıktı, sonra avucuna bir anahtar bıraktı.");
+            yield return B(3.4f); Ses.Nokta("Kumas", y, 0.8f, 9f, 0.85f, false); yield return B(0.8f); Fisilda(2);
+        }
+
+        IEnumerator OcaktaAra()
+        {
+            var y = Yer("ocak", P.Goz); y.y = P.Goz.y - 0.5f; P.kilitli = true; Ses.Nokta("Kumas", y, 0.7f, 8f, 0.7f, false);
+            yield return B(1.1f); P.Sars(0.4f); P.Kork(0.8f); P.fenerBozuk = 1.6f; Ses.Nokta("Nefes_Hayalet", y, 1f, 9f, 0.85f, false);
+            CatiAnahtari("Küllerin içinden biri yüzüne üfledi. Avucunda bir anahtar var.");
+            yield return B(4.4f); Ses.Nokta("Caydanlik", y + Vector3.up * 0.4f, 0.9f, 20f, 1f, false); yield return B(1.6f); Arayuz.Altyazi("[Soğuk ocakta çaydanlık ötüyor]", 3f); P.Kork(0.5f);
+        }
+
         IEnumerator KuveteUzan()
         {
             P.kilitli = true; Ses.Nokta("Su_1", Yer("kuvet", P.Goz), 0.9f, 10f, 1f, false);
             yield return B(1.1f); P.Sars(0.5f); P.Kork(0.7f); Ses.Nokta("Su_2", Yer("kuvet", P.Goz), 1f, 12f, 0.85f, false);
-            O.Bayrak("al_anahtar_cati"); O.Al("anahtar_cati"); P.kilitli = false;
-            Arayuz.Mesaj("Suyun dibindeki el seni bıraktı. Avucunda bir anahtar var.", 5f); O.Kaydet();
+            CatiAnahtari("Suyun dibindeki el seni bıraktı. Avucunda bir anahtar var.");
             yield return B(3.2f); Ses.Nokta("Ayna_Tini", Yer("ayna_banyo", P.Goz), 1f, 12f, 1f, false);
             yield return B(1.5f); if (!Oldu("olay_ayna")) Arayuz.Mesaj("Aynadan bir ses geldi.");
         }
@@ -486,8 +587,6 @@ namespace KaraKonak
             k = E("kazan"); if (k != null) Ses.Dongu("Kazan", k.transform, 0.7f, 11f, 1.2f);
             k = E("masa_mutfak"); if (k != null) Ses.Dongu("Sinek", k.transform, 0.4f, 5f);
             foreach (var i in Isik.Hepsi) if (i.tur == IsikTur.Ates) Ses.Dongu("Ates", i.transform, 0.8f, 9f, 1f);
-            // saat hep ucu gosterir
-            var a = Parca("saat_antre", "Akrep"); if (a != null) a.localRotation = Quaternion.Euler(0f, 0f, -90f) * a.localRotation;
 
             foreach (var e in esya.Values) if (e.model.StartsWith("Manken") || e.model.StartsWith("Bebek_") && e.model != "Bebek_Evi") { bakanlar.Add(e); gorunmez[e] = 0f; }
             if (E("ortulu_1") != null) { bakanlar.Add(E("ortulu_1")); gorunmez[E("ortulu_1")] = 0f; }

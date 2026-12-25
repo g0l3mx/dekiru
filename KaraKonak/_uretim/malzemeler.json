@@ -1544,6 +1544,16 @@
 "tur": "saydam",
 "iki": true
 },
+"Tebesir": {
+"doku": "Cikartma/Tebesir",
+"ton": "#ffffff",
+"n": 1.0,
+"p": [
+0.05,
+0.05
+],
+"tur": "saydam"
+},
 "EmayeKirmizi": {
 "doku": "Metal/Emaye",
 "ton": "#7a1a16",

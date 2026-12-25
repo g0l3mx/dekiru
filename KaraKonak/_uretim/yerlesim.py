@@ -10,7 +10,7 @@ def sinir(m):
     if m in KR: return KR[m]
     b=M_[m]['boyut']; t=ABO[m][3].get('taban','alt'); return ((-b[0]/2,-b[1]/2,0),(b[0]/2,b[1]/2,b[2])) if t=='alt' else (((-b[0]/2,-b[1]/2,-b[2]),(b[0]/2,b[1]/2,0)) if t=='ust' else ((-b[0]/2,-b[1],-b[2]/2),(b[0]/2,0,b[2]/2)))
 def klasor(m): return 'Tablo' if m.startswith('Tablo_') else ('Esya' if m in E_ else ('Karakter' if m in KR else 'Mobilya'))
-ESYA=[];ISIK=[];CIK=[];HALI=[];NOKTA={};oda=None;say={}
+ESYA=[];ISIK=[];CIK=[];HALI=[];NOKTA=[];oda=None;say={}
 def O(ad): global oda; oda=ad
 def zemin(): return (ODALAR.get(oda) or OZEL[oda])['z'] if oda!='Bahce' else 0.0
 def ick(): return ic(ODALAR[oda]) if oda in ODALAR else None
@@ -42,7 +42,7 @@ R=random.Random(1987)
 # ================================================================= ANTRE
 O('Antre'); Y('Avize_Buyuk',11.25,4.3,7.3,0,id='avize_antre',carp=0,elektrik=1); H_('Hali_Antre',11.25,3.5,5.4,90)
 k=D('Konsol_1','D',5.6,s=(1.25,1.1,1.08),id='konsol_antre'); D('Ayna_Buyuk','D',5.6,1.92,id='ayna_antre'); U_(k,'Samdan_5',0.45,0,yanik=1); U_(k,'El_Feneri',-0.10,-0.05,yaw=70,id='fener',tur='fener'); U_(k,'Kagit_El',-0.42,-0.04,yaw=12,id='not_fener',tur='not')
-D('Saat_Ayakli','B',4.1,id='saat_antre'); D('Sandalye_1','B',1.0); D('Palto_1','D',0.62,1.72); D('Palto_2','D',1.28,1.72); D('Semsiyelik','G',12.7); s=D('Sehpa_Ayakli','D',4.25); U_(s,'Kuru_Cicek'); D('Sandalye_1','D',7.1); D('Radyator','D',8.2); s=D('Sehpa_Ayakli','G',9.85,s=(0.9,0.9,1.0)); U_(s,'Mum_1',yanik=1); D('Bavullar','G',14.35,0,0.05)
+D('Saat_Ayakli','B',4.1,id='saat_antre'); D('Sandalye_1','B',1.0); D('Palto_1','D',0.62,1.72,id='palto_antre'); D('Palto_2','D',1.28,1.72); D('Semsiyelik','G',12.7); s=D('Sehpa_Ayakli','D',4.25); U_(s,'Kuru_Cicek'); D('Sandalye_1','D',7.1); D('Radyator','D',8.2); s=D('Sehpa_Ayakli','G',9.85,s=(0.9,0.9,1.0)); U_(s,'Mum_1',yanik=1); D('Bavullar','G',14.35,0,0.05)
 T('T28','B',8.05,3.62); T('T02','B',5.55,2.62); T('T03','B',6.72,3.05); T('T09','K',9.95,3.22); T('T01','D',5.6,4.25); T('T04','D',7.6,2.45); T('T26','D',3.95,4.3); T('T07','B',1.0,2.35); T('T21','D',2.6,3.85); T('T22','B',2.6,3.85)
 Y('Kova',9.9,8.35); Y('Kasa_Buyuk',9.98,7.6,0,8,s=0.8)
 C('Leke_Su1',9.3,2.2,7.3,'T',2.6); C('Leke_Su2',13.2,6.4,7.3,'T',2.2); CD('Leke_Akinti','D',6.8,5.6,1.2,2.6); CD('Catlak','B',2.4,5.7,2.4,2.4); C('Leke_Kan2',11.0,7.9,0,'Z',0.9,guc=0.6); C('Leke_Su2',11.3,0.9,0,'Z',1.6)
@@ -147,7 +147,7 @@ C('Leke_Is',8.5,17.28,1.6,'K',2.4,2.0); C('Leke_Su2',10.6,13.4,0,'Z',2.3); CD('L
 O('Depo'); r1=D('Raf_Depo','D',13.0); r2=D('Raf_Depo','D',14.65,id='raf_sigorta'); D('Raf_Depo','K',16.6); D('Dolap_1','K',20.55,id='dolap_depo',sakla=1); D('Raf_Depo','B',12.6); U_(r2,'Sigorta',0.02,-0.26,sira=3,enaz=0.02,id='sigorta',tur='sigorta',s=1.6); Y('Fici',15.15,14.5); Y('Fici',15.1,15.25,0,40); Y('Fici',15.9,14.85,0,80); Y('Kasa_Buyuk',21.75,11.72,0,8); Y('Kasa_Buyuk',21.75,11.72,0.62,-12,s=0.85,carp=0); Y('Kasa_Buyuk',21.0,11.75,0,-4); Y('Kasa_Buyuk',18.65,15.15,0,30); Y('Kasa_Buyuk',18.1,14.4,0,5); Y('Kasa_Tahta',18.2,14.4,0.62,30,carp=0); Y('Cuval',19.0,14.45,0,60); Y('Cuval',17.25,11.85,0,10); Y('Cuval',16.45,11.8,0,-40); Y('Merdiven_Seyyar',22.05,16.4,0.02,-90,eg=(-12,0),carp=0); D('Sandik','K',18.7); Y('Fener',18.6,15.15,0.62,0,carp=0,yanik=1); Y('Sarkit',18.6,13.2,2.8,0,carp=0,elektrik=1,s=0.7); Y('Civi',15.2,15.25,0.89,40,id='civi_depo',tur='civi',carp=0); Y('Bavullar',16.9,17.0,0,170) if False else None
 C('Leke_Su2',18.0,16.0,0,'Z',2.0); CD('Leke_Kuf','D',16.2,1.9,1.6); CD('Tirnak','B',15.9,1.2,0.7,0.9)
 O('Mahzen')
-for x in(15.2,16.05,16.9,17.75,20.9,21.75): D('Fici_Yatik','G',x,0,0.05)
+for x in(15.2,16.05,16.9,17.75,20.9,21.75): D('Fici_Yatik','G',x,0,0.05,id='fici_tebesir' if x==16.9 else None)
 for u in(10.0,11.45,15.3,16.75): D('Sarap_Rafi','K',u)
 Y('Fici',6.55,9.6); Y('Fici',7.38,9.68,0,50); Y('Kasa_Buyuk',10.2,9.5,0,6); Y('Fener',10.2,9.5,0.62,0,carp=0,yanik=1); Y('Fener',18.6,9.35,0,0,carp=0,yanik=1); Y('Zincir',13.4,9.3,2.55,0); Y('Zincir',14.2,10.8,2.55,40); Y('Sarkit',9.0,10.1,2.6,0,carp=0,elektrik=1,s=0.6); Y('Sarkit',14.2,10.1,2.6,0,carp=0,elektrik=1,s=0.6); Y('Sarkit',19.2,10.1,2.6,0,carp=0,elektrik=1,s=0.6); Y('Pil',10.35,9.62,0.62,30,id='pil_mahzen',tur='pil',carp=0)
 C('Leke_Su2',12.4,10.2,0,'Z',1.8); C('Leke_Kan1',12.0,9.7,0,'Z',1.1,guc=0.8); CD('Leke_Akinti','G',13.3,1.5,0.8,1.9); CD('Leke_Kuf','K',13.2,1.8,1.6); CD('El_Izi','G',11.25,1.25,0.23); CD('El_Izi','G',12.72,1.05,0.23,don=30)
@@ -189,6 +189,32 @@ for i in range(46):
     if -1.6<x<24.1 and -5.0<y<19.0 or abs(x-11.25)<2.4 and y<0: continue
     Y('Cali',x,y,float(arazi(x,y)),R.uniform(0,360),s=R.uniform(0.7,1.3),carp=0)
 Y('Fener',9.95,-1.4,0.0,0,carp=0,yanik=1,id='fener_sundurma')
+# ================================================================= HER OYUNDA DEGISEN YERLER
+# Oyun, "hedef" esyayi bu noktalardan birine tasir (Degisim.cs). ad: Metinler.Yer anahtari. Pil ve civiler ayni kat grubunda karisir
+def BU(oda_,m,n=0): return [e for e in ESYA if e['oda']==oda_ and e['m']==m][n]
+def N_(hedef,ad,e,m,dx=0.0,dy=0.0,sira=0,yaw=0.0,enaz=0.02,dz=0.0,s=1.0):
+    """hedef esyayi e'nin ustune koyan nokta (U_ gibi, ama esya eklemez)"""
+    global oda
+    oda=e['oda']; a=math.radians(e['yaw']); lo,_=sinir(m); z=ust(e,sira,enaz)-lo[2]*s+dz; NOKTA.append(dict(hedef=hedef,ad=ad,m=m,oda=oda,p=[e['p'][0]+dx*math.cos(a)-dy*math.sin(a),e['p'][1]+dx*math.sin(a)+dy*math.cos(a),zemin()+z],yaw=e['yaw']+yaw,eg=(0,0),s=[s]*3,ust=e['id'],yerel=(dx,dy),sira=sira,enaz=enaz))
+def NS(hedef,ad,m,x,y,z=0.0,yaw=0.0,s=1.0): NOKTA.append(dict(hedef=hedef,ad=ad,m=m,oda=oda,p=[x,y,zemin()+z],yaw=yaw,eg=(0,0),s=[s]*3,ust='',yerel=None))
+def NE(hedef,ad,id_): e=next(e for e in ESYA if e['id']==id_); NOKTA.append(dict(hedef=hedef,ad=ad,m=e['m'],oda=e['oda'],p=list(e['p']),yaw=e['yaw'],eg=e['eg'],s=e['s'],ust=e.get('ust',''),yerel=None,asil=True,esya=id_))
+AB='anahtar_bodrum'; NE(AB,'bodrum_mutfak',AB)
+N_(AB,'bodrum_hizmetli',BU('HizmetliOdasi','Sifonyer'),'Anahtar_Bodrum',0.12,-0.06,yaw=35); N_(AB,'bodrum_camasirlik',BU('Camasirlik','Tezgah_Duz'),'Anahtar_Bodrum',-0.02,-0.42,yaw=-20); N_(AB,'bodrum_yemek',BU('YemekOdasi','Bufe'),'Anahtar_Bodrum',-0.14,-0.10,yaw=25); N_(AB,'bodrum_salon',BU('Salon','Piyano'),'Anahtar_Bodrum',-0.46,0.10,yaw=-30)
+oda='Kutuphane'; NS(AB,'bodrum_kutuphane','Anahtar_Bodrum',21.80,4.83,1.09+0.008,yaw=-70)
+SG='sigorta'; NE(SG,'sigorta_depo',SG); N_(SG,'sigorta_sandik',BU('Depo','Sandik'),'Sigorta',0.20,0.0,s=1.6); N_(SG,'sigorta_mahzen',BU('Mahzen','Fici',1),'Sigorta',0.04,-0.06,sira=1,s=1.6); N_(SG,'sigorta_kazan',BU('KazanDairesi','Raf_Depo'),'Sigorta',0.12,-0.24,sira=5,s=1.6)
+SY='sac_yuvasi'; oda='CatiArasi'; NE(SY,'yuva_bati',SY); NS(SY,'yuva_guney','Sac_Yuvasi',13.7,4.35,yaw=70); NS(SY,'yuva_kuzey','Sac_Yuvasi',12.4,13.6,yaw=140); NS(SY,'yuva_orta','Sac_Yuvasi',16.0,8.1,yaw=200)
+# --- piller
+[NE('pil_zemin','',i) for i in('pil_salon','pil_kutuphane','pil_koridor','pil_mutfak')]; [NE('pil_ust','',i) for i in('pil_ust','pil_ebeveyn','pil_cocuk','pil_dikis')]; [NE('pil_bodrum','',i) for i in('pil_kazan','pil_mahzen')]; NE('pil_cati','','pil_cati')
+P_='Pil'; N_('pil_zemin','',BU('YemekOdasi','Bufe',1),P_,0.02,-0.10,yaw=50); N_('pil_zemin','',BU('Camasirlik','Tezgah_Duz'),P_,0.05,-0.22,yaw=80); N_('pil_zemin','',BU('HizmetliOdasi','Komodin_2'),P_,0.02,-0.12,yaw=-35); N_('pil_zemin','',BU('Salon','Dolap_3'),P_,0.35,-0.05,yaw=15); N_('pil_zemin','',BU('Antre','Konsol_1'),P_,0.22,0.03,yaw=-60); N_('pil_zemin','',BU('Mutfak','Tezgah_Duz',0),P_,0.05,-0.35,yaw=30)
+N_('pil_ust','',BU('EbeveynOdasi','Konsol_2'),P_,0.28,-0.05,yaw=20); N_('pil_ust','',BU('MisafirOdasi','Sifonyer'),P_,-0.25,-0.05,yaw=-15); N_('pil_ust','',BU('MisafirOdasi','Komodin_2'),P_,0.20,-0.10,yaw=60); N_('pil_ust','',BU('NineOdasi','Dolap_4'),P_,-0.20,-0.04,yaw=40); N_('pil_ust','',BU('UstKoridor','Konsol_2'),P_,0.28,-0.05,yaw=-25); N_('pil_ust','',BU('GiyinmeOdasi','Puf_1'),P_,0.03,0.02,yaw=70); N_('pil_ust','',BU('CocukOdasi','Masa_1'),P_,-0.19,-0.16,yaw=10)
+N_('pil_bodrum','',BU('Depo','Kasa_Buyuk',2),P_,0.05,0.04,yaw=35); N_('pil_bodrum','',BU('Depo','Fici',2),P_,0.06,0.05,sira=1,yaw=-50); N_('pil_bodrum','',BU('KazanDairesi','Fici'),P_,-0.05,0.04,sira=1,yaw=20)
+N_('pil_cati','',BU('CatiArasi','Kasa_Buyuk',3),P_,0.04,-0.05,yaw=60); N_('pil_cati','',BU('CatiArasi','Sandik',2),P_,0.15,0.0,yaw=-20); N_('pil_cati','',BU('CatiArasi','Kasa_Buyuk',2),P_,-0.08,-0.05,yaw=25)
+# --- demir civiler
+CV='Civi'; [NE('civi_zemin','',i) for i in('civi_kutuphane','civi_hizmetli')]; NE('civi_ust','','civi_banyo'); NE('civi_bodrum','','civi_depo'); NE('civi_cati','','civi_cati')
+N_('civi_zemin','',BU('Mutfak','Tezgah_Duz',0),CV,0.42,-0.42,yaw=40); N_('civi_zemin','',BU('Antre','Bavullar'),CV,-0.05,0.02,yaw=-30); N_('civi_zemin','',BU('Camasirlik','Tezgah_Duz'),CV,-0.05,-0.12,yaw=75); N_('civi_zemin','',BU('Salon','Dolap_3'),CV,-0.42,-0.05,yaw=-10); N_('civi_zemin','',BU('YemekOdasi','Bufe'),CV,0.56,-0.02,yaw=15)
+N_('civi_ust','',BU('DikisOdasi','Masa_Calisma'),CV,-0.36,-0.23,yaw=20); N_('civi_ust','',BU('MisafirOdasi','Masa_1'),CV,0.12,-0.14,yaw=-40); N_('civi_ust','',BU('CocukOdasi','Sandik'),CV,-0.15,0.0,yaw=12); N_('civi_ust','',BU('EbeveynOdasi','Sifonyer'),CV,-0.25,-0.05,yaw=30)
+N_('civi_bodrum','',BU('KazanDairesi','Kasa_Buyuk',1),CV,0.03,-0.02,yaw=-20); N_('civi_bodrum','',BU('Mahzen','Fici',0),CV,0.02,0.03,sira=1,yaw=65)
+N_('civi_cati','',BU('CatiArasi','Kasa_Buyuk',4),CV,-0.03,0.05,yaw=-45); N_('civi_cati','',BU('CatiArasi','Sandik',1),CV,-0.20,0.0,yaw=5)
 # ================================================================= CIKTI
 def kuat(yaw,eg):
     """Blender (yaw z, sonra yerel x egimi, yerel y egimi) -> Unity kuaterniyonu (x,y,z,w)"""
@@ -210,6 +236,7 @@ def yaz():
     OD=[]
     for ad,o in list(ODALAR.items())+list(OZEL.items()): r=ic(o) if ad in ODALAR else o['rect']; OD.append(dict(ad=ad,isim=o['ad'],x0=r[0],z0=r[1],x1=r[2],z1=r[3],y0=o['z'],y1=o['z']+o['h'],stil=o.get('stil','cati')))
     yo=dict(K=(0,0,1),G=(0,0,-1),B=(-1,0,0),D=(1,0,0),Z=(0,-1,0),T=(0,1,0))
-    J=dict(odalar=OD,esyalar=Q,modeller=[dict(ad=k,alev=[c for p in v['alev'] for c in p],ampul=[c for p in v['ampul'] for c in p]) for k,v in mb.items()],isiklar=[dict(tur=i['tur'],id=i.get('id',''),oda=i['oda'],x=r4(i['x']),y=r4(i['z']),z=r4(i['y']),guc=i['guc']) for i in ISIK],cikartmalar=[dict(ad=c['ad'],oda=c['oda'],x=r4(c['x']),y=r4(c['z']),z=r4(c['y']),nx=yo[c['yon']][0],ny=yo[c['yon']][1],nz=yo[c['yon']][2],en=c['en'],boy=c['boy'],don=c['don'],guc=c['guc']) for c in CIK],halilar=[dict(ad=h['ad'],oda=h['oda'],x=r4(h['x']),y=r4(h['z']),z=r4(h['y']),en=r4(h['en']),boy=r4(h['boy']),don=-h['yaw']) for h in HALI])
-    os.makedirs(A_+'/Veri',exist_ok=True); json.dump(J,open(A_+'/Veri/yerlesim.json','w'),ensure_ascii=False,separators=(',',':')); print(len(Q),'esya',len(CIK),'cikartma',len(HALI),'hali',len({q['model'] for q in Q}),'farkli model')
+    NK=[dict(hedef=n['hedef'],ad=n['ad'],esya=n.get('esya',''),oda=n['oda'],x=r4(n['p'][0]),y=r4(n['p'][2]),z=r4(n['p'][1]),qx=(q:=kuat(n['yaw'],n['eg']))[0],qy=q[1],qz=q[2],qw=q[3]) for n in NOKTA]
+    J=dict(odalar=OD,esyalar=Q,noktalar=NK,modeller=[dict(ad=k,alev=[c for p in v['alev'] for c in p],ampul=[c for p in v['ampul'] for c in p]) for k,v in mb.items()],isiklar=[dict(tur=i['tur'],id=i.get('id',''),oda=i['oda'],x=r4(i['x']),y=r4(i['z']),z=r4(i['y']),guc=i['guc']) for i in ISIK],cikartmalar=[dict(ad=c['ad'],oda=c['oda'],x=r4(c['x']),y=r4(c['z']),z=r4(c['y']),nx=yo[c['yon']][0],ny=yo[c['yon']][1],nz=yo[c['yon']][2],en=c['en'],boy=c['boy'],don=c['don'],guc=c['guc']) for c in CIK],halilar=[dict(ad=h['ad'],oda=h['oda'],x=r4(h['x']),y=r4(h['z']),z=r4(h['y']),en=r4(h['en']),boy=r4(h['boy']),don=-h['yaw']) for h in HALI])
+    os.makedirs(A_+'/Veri',exist_ok=True); json.dump(J,open(A_+'/Veri/yerlesim.json','w'),ensure_ascii=False,separators=(',',':')); print(len(Q),'esya',len(CIK),'cikartma',len(HALI),'hali',len({q['model'] for q in Q}),'farkli model',len(NK),'degisen nokta')
 if __name__=='__main__': yaz()

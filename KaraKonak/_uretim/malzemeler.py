@@ -17,7 +17,7 @@ m('Siyah',None,ton='#050505',p=(0.1,0.1)); m('Ampul',None,ton='#fff1d6',tur='isi
 m('Kristal',None,ton='#e4ebe6',tur='cam',alfa=0.30,p=(0.98,0.98)); m('Cam_Buzlu',None,ton='#d9cfb4',tur='cam',alfa=0.78,p=(0.45,0.45)); m('Cam_Cerceve',None,ton='#aeb8b4',tur='cam',alfa=0.05,p=(0.93,0.93)); m('Plak',None,ton='#070707',p=(0.78,0.78)); m('Etiket_Plak',None,ton='#5a1512',p=(0.4,0.4)); m('Bakalit',None,ton='#0b0a0a',p=(0.84,0.84)); m('Kordon','Kumas/Keten',ton='#9a7430',p=(0.1,0.35)); m('Kitaplar','Esya/Kitaplar'); m('Kadran','Esya/Kadran',p=(0.45,0.45)); m('Etiketler','Esya/Etiketler',p=(0.2,0.2)); m('Ayna_Kirli',None,ton='#a9aaa4',metal=1.0,p=(0.93,0.93))
 for k in('Not_Mektup','Not_El','Not_Daktilo','Not_Gazete'): m(k,'Esya/'+k,p=(0.15,0.15),iki=True)
 for f in sorted(glob.glob(DOKU+'/Cikartma/Ag_*_R.png')): a=os.path.basename(f)[:-6]; m(a,'Cikartma/'+a,tur='saydam',p=(0.1,0.1),iki=True)
-m('EmayeKirmizi','Metal/Emaye',ton='#7a1a16'); m('Emaye_Gri','Metal/Emaye',ton='#6a6e68'); m('Ficitahta','Yuzey/A_Kaba',ton='#a08872'); m('Karton','Esya/Kagit',ton='#7d6243'); m('Uyari',None,ton='#a8801c',p=(0.4,0.4)); m('Dunya','Esya/Dunya',p=(0.6,0.6)); m('Cini_Vazo','Esya/Cini_Kare',p=(0.8,0.8)); m('Kuru_Ot',None,ton='#4a3a1e',p=(0.15,0.15),iki=True); m('Kuru_Gul',None,ton='#3a1512',p=(0.15,0.15),iki=True); m('Sarap',None,ton='#260407',tur='cam',alfa=0.9,p=(0.95,0.95)); m('Odun','Bahce/B_Kabuk',ton='#3a332e'); 
+m('Tebesir','Cikartma/Tebesir',tur='saydam',p=(0.05,0.05)); m('EmayeKirmizi','Metal/Emaye',ton='#7a1a16'); m('Emaye_Gri','Metal/Emaye',ton='#6a6e68'); m('Ficitahta','Yuzey/A_Kaba',ton='#a08872'); m('Karton','Esya/Kagit',ton='#7d6243'); m('Uyari',None,ton='#a8801c',p=(0.4,0.4)); m('Dunya','Esya/Dunya',p=(0.6,0.6)); m('Cini_Vazo','Esya/Cini_Kare',p=(0.8,0.8)); m('Kuru_Ot',None,ton='#4a3a1e',p=(0.15,0.15),iki=True); m('Kuru_Gul',None,ton='#3a1512',p=(0.15,0.15),iki=True); m('Sarap',None,ton='#260407',tur='cam',alfa=0.9,p=(0.95,0.95)); m('Odun','Bahce/B_Kabuk',ton='#3a332e'); 
 for k in('Hayalet_Deri','Hayalet_Goz','Hayalet_Elbise'): m(k,'Karakter/'+k,iki=k=='Hayalet_Elbise')
 m('Hayalet_Etek','Karakter/Hayalet_Etek',tur='kesme',iki=True); m('Sac_Kart','Karakter/Sac_Kart',tur='kesme',iki=True); m('Hayalet_Kusak','Karakter/Hayalet_Elbise',ton='#4a3030'); m('Dis','Esya/Kagit',ton='#6e5f3c',p=(0.5,0.75)); m('Tirnak',None,ton='#17120e',p=(0.6,0.6))
 for k in('Nine_Deri','Nine_Goz','Porselen_Bebek','Bebek_Goz','Bebek_Sac','Bebek_SacKoyu'): m(k,'Karakter/'+k)
@@ -27,4 +27,7 @@ for k in list(O):
     if O[k]['tur']=='cam': O[k]['iki']=True
 for a,d in json.load(open(U+'/mobilya.json')).items():
     for k,v in d['mal'].items(): O[k]=dict(v,iki=True) if a.startswith(('Lamba','Sarkit','Aplik','Avize')) else v
-if __name__=='__main__': json.dump(O,open(U+'/malzemeler.json','w'),indent=0,ensure_ascii=False); print(len(O),'malzeme')
+def unity():
+    """Unity'nin okudugu duz liste (Assets/Veri/malzemeler.json)"""
+    L=[dict(ad=a,doku=v.get('doku') or '',ton=v.get('ton','#ffffff'),n=v.get('n',1.0),pmin=v['p'][0],pmax=v['p'][1],tur=v.get('tur','opak'),iki=int(bool(v.get('iki'))),metal=v.get('metal',0.0),alfa=v.get('alfa',1.0),isik=v.get('isik',''),guc=v.get('guc',0.0)) for a,v in O.items()]; json.dump(dict(malzemeler=L),open(os.path.dirname(U)+'/Assets/Veri/malzemeler.json','w'),ensure_ascii=False,separators=(',',':'))
+if __name__=='__main__': json.dump(O,open(U+'/malzemeler.json','w'),indent=0,ensure_ascii=False); unity(); print(len(O),'malzeme')

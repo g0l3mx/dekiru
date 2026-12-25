@@ -17,13 +17,14 @@ namespace KaraKonak
         public RuntimeAnimatorController hayaletKontrol;
         public GameObject hayaletModeli, fenerModeli;
         public NavMeshData yuruyusAgi;
-        public Material ampulKapali, ampulAcik, yagmurMalzemesi, korMalzemesi;
+        public Material ampulKapali, ampulAcik, yagmurMalzemesi, korMalzemesi, tebesir;
         public Texture2D fenerCerezi;
         public Volume hacim;
         public Light ay;
 
         [System.NonSerialized] public OdaV[] odalar = new OdaV[0];
         [System.NonSerialized] public HaliV[] halilar = new HaliV[0];
+        [System.NonSerialized] public NoktaV[] noktalar = new NoktaV[0];
         readonly Dictionary<string, OdaV> adla = new Dictionary<string, OdaV>();
         bool yuklendi;
 
@@ -35,6 +36,7 @@ namespace KaraKonak
             var y = JsonUtility.FromJson<YerlesimV>(yerlesimJson.text);
             odalar = y.odalar ?? new OdaV[0];
             halilar = y.halilar ?? new HaliV[0];
+            noktalar = y.noktalar ?? new NoktaV[0];
             adla.Clear();
             foreach (var o in odalar) adla[o.ad] = o;
             yuklendi = true;

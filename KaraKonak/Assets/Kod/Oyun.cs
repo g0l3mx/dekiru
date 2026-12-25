@@ -17,6 +17,7 @@ namespace KaraKonak
         public List<string> canta = new List<string>();
         public float x = 11.25f, y = -1.4f, z = -15f, yaw, pil = 1f, sure;
         public int yedekPil, civi, zorluk = 1, olum;
+        public int tohum;                           // evin bu oyundaki hali (Degisim.cs)
         public bool fener;
     }
 
@@ -119,7 +120,7 @@ namespace KaraKonak
 
         IEnumerator YeniOyun(int zorluk)
         {
-            k = new Kayit { zorluk = zorluk }; KayitSil();
+            k = new Kayit { zorluk = zorluk, tohum = UnityEngine.Random.Range(1, 1000000) }; KayitSil();
             var o = Oyuncu.I;
             Zemine(ref k.y, k.x, k.z);
             o.Isinla(new Vector3(k.x, k.y, k.z), 0f);

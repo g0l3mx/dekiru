@@ -141,7 +141,7 @@ def _(): return carsaf(1.1,1.35,241)
 def _():
     o=Orgu(242); g=o.r
     for i in range(170): a0=g.random()*2*PI; r=g.uniform(0.28,0.62); z=0.03+0.20*((r-0.28)/0.34)+g.normal(0,0.03); n=14; Y=[(r*(1+0.05*S(k+i))*C(a0+k*0.26),r*(1+0.05*C(k*1.3+i))*S(a0+k*0.26),max(0.006,z+0.03*S(k*0.8+i))) for k in range(n)]; o.boru([vek(*y) for y in Y],g.uniform(0.002,0.006),'Sac' if i%5 else 'Kuru_Ot',3,kap=False)
-    o.torna((0,0,0),[(0.62,0.0),(0.45,0.05),(0.2,0.03),(0,0.025)],'Sac',26); return o
+    o.torna((0,0,0),[(0.56,0.0),(0.44,0.045),(0.2,0.03),(0,0.025)],'Siyah',26); return o
 @es('Kagit_Yigini')
 def _(): o=Orgu(243); g=o.r; [o.kutu((0,0,0.001+i*0.0016),(0.21,0.297,0.0012),['Kagit','Not_El','Not_Daktilo'][i%3],0,M=T(g.normal(0,0.01),g.normal(0,0.01),0,rz=g.normal(0,9))) for i in range(12)]; return o
 for _i in range(3): E[f'Ag_Kose_{_i+1}']=(lambda i=_i: (lambda o:(o.yuz([vek(0,0,0),vek(1,0,0),vek(1,0,-1),vek(0,0,-1)][::-1] if i!=1 else [vek(-.5,0,-.5),vek(.5,0,-.5),vek(.5,0,.5),vek(-.5,0,.5)],f'Ag_{i+1}',uv=[(0,0),(1,0),(1,1),(0,1)]),o)[1])(Orgu(250+i)))

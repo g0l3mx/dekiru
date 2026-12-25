@@ -83,6 +83,21 @@ for e in Y.ESYA:
         if e['oda'] in('Bahce',) : continue
         z=(ODALAR.get(e['oda']) or OZEL[e['oda']])['z']; k=[q for q,v in katlar.items() if abs(v-z)<0.01][0]; I,J=np.nonzero(lab[k]==ana[k]); d=np.hypot((I+.5)*G-e['p'][0],(J+.5)*G-e['p'][1]).min()
         if d>(1.25 if not e.get('sakla') else 1.0): S.append(f"UZAK {e['id']} en yakin yurunebilir nokta {d:.2f} m")
+# ---- her oyunda degisen yerler: yuzeyin icinde mi, baska esyayla cakisiyor mu, uzanilabiliyor mu
+NK=Y.NOKTA; FN=[ayak(n) for n in NK]; HE=[(e,ayak(e)) for e in Y.ESYA if e['oda']!='Bahce']
+for i,n in enumerate(NK):
+    P,z=FN[i]; ad=f"{n['hedef']}/{n['ad'] or n['ust'] or 'yer'}"; ayni={e['id'] for e in Y.ESYA if abs(e['p'][0]-n['p'][0])+abs(e['p'][1]-n['p'][1])+abs(e['p'][2]-n['p'][2])<1e-6}
+    if n.get('yerel'):
+        e=next(e for e in Y.ESYA if e['id']==n['ust']); L_=sorted([r for r in Y.Y_[e['m']] if r[5]>=n['enaz']],key=lambda r:-r[0])[n['sira']]; dx,dy=n['yerel']
+        if not(L_[1]*e['s'][0]+0.02<dx<L_[2]*e['s'][0]-0.02 and L_[3]*e['s'][1]+0.015<dy<L_[4]*e['s'][1]-0.015): S.append(f"NOKTA {ad} yuzeyin kenarinda/disinda {n['yerel']} {L_[1:5]}")
+    for e,(Q,w) in ([] if n.get('asil') else HE):
+        if e['id'] in ayni or e['id']==n['ust'] or e['oda']!=n['oda'] or e['m'].startswith(('Ag_','Perde')): continue
+        if min(z[1],w[1])-max(z[0],w[0])>0.004 and kesis(P,Q)>0.004: S.append(f"NOKTA {ad} x {e['id']} {kesis(P,Q):.3f}")
+    for j in range(i):
+        Q,w=FN[j]
+        if NK[j]['oda']==n['oda'] and NK[j]['hedef']!=n['hedef'] and min(z[1],w[1])-max(z[0],w[0])>0.004 and kesis(P,Q)>0.004: S.append(f"NOKTA {ad} x nokta {NK[j]['hedef']}/{NK[j]['ad']} {kesis(P,Q):.3f}")
+    zk=(ODALAR.get(n['oda']) or OZEL[n['oda']])['z']; k=[q for q,v in katlar.items() if abs(v-zk)<0.01][0]; I,J=np.nonzero(lab[k]==ana[k]); d=np.hypot((I+.5)*G-n['p'][0],(J+.5)*G-n['p'][1]).min()
+    if d>1.15: S.append(f"NOKTA {ad} uzak {d:.2f} m")
 print('\n'.join(sorted(set(S)))); print(len(set(S)),'sorun')
 if len(sys.argv)>2:
     from PIL import Image,ImageDraw

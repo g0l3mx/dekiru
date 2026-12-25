@@ -12,6 +12,7 @@ namespace KaraKonak
     public partial class Yonetmen : MonoBehaviour
     {
         [NonSerialized] public float gerilim;
+        [NonSerialized] public Degisim deg = new Degisim(0, null);      // evin bu oyundaki hali: esyalarin yeri, sifre, ipuclari
 
         public static readonly Dictionary<string, string> EsyaAdi = new Dictionary<string, string>
         {
@@ -96,21 +97,41 @@ namespace KaraKonak
             Etk("tablo_kasa", () => Oldu("oku_not_kasa") ? "Tabloyu kenara çek" : "Tabloya bak", TabloKullan, () => !Oldu("tablo"));
             Etk("kasa", "Kasayı aç", () => Arayuz.I.KasaAc(KasaDene), () => Oldu("tablo") && !Oldu("kasa") && !tabloDonuyor);
             Etk("anahtar_nine", "Anahtarı al", () => { Topla("anahtar_nine", "Anahtar_Al"); O.Al("anahtar_nine"); Arayuz.Mesaj("Ninenin odasının anahtarını aldın"); O.Kaydet(); Oynat(TelefonCaldir(), false); }, () => Oldu("kasa"));
-            Etk("telefon", "Telefonu aç", () => Oynat(TelefonAc()), () => telefonCaliyor);
+            Etk("telefon", () => telefonCaliyor ? "Telefonu aç" : "Telefona bak", () => { if (telefonCaliyor) Oynat(TelefonAc()); else { IpucuGor("telefon"); Arayuz.Mesaj("Ahizede ses yok. Kadranın ortasında “" + deg.numara + "” yazıyor.", 5f); } });
             Etk("gunluk", "Günlüğü oku", () => NotOku("gunluk"));
             Etk("cuvaldiz", () => Oldu("gunluk") ? "Çuvaldızı al" : "Çuvaldıza bak", () => EmanetAl("cuvaldiz"));
             Etk("bebek_kurdele", () => Oldu("gunluk") ? "Kurdeleyi çöz" : "Bebeğe bak", () => EmanetAl("kurdele"), () => !Oldu("al_kurdele"));
             Etk("sac_yuvasi", () => Oldu("gunluk") ? "Saç tutamını al" : "Yuvaya bak", () => EmanetAl("sac"), () => !Oldu("al_sac"));
-            Etk("kuvet", () => Oldu("al_anahtar_cati") ? null : "Kolunu suya daldır  (basılı tut)", () => Oynat(KuveteUzan()));
-            var ku = E("kuvet"); if (ku != null) { var e = ku.GetComponent<Etkilesim>(); if (e != null) e.basiliSure = 1.8f; }
             Etk("sunak", "Emanetleri sunağa koy", () => Oynat(Sunak()), () => Oldu("emanet3") && O.Var("cuvaldiz") && !Oldu("sunak"));
             Etk("muzik_kutusu", "Müzik kutusunu kapat", MuzikKutusuKapat, () => kutuCaliyor);
             Etk("kazan", "Kazana bak", () => Arayuz.Mesaj("Kapağın ardında kor var. Üç gündür kimse kömür atmamış."), () => !Oldu("guc"));
-            Etk("besik", "Beşiğe bak", () => Arayuz.Mesaj("Boş. Yastık hâlâ sıcak."));
-            Etk("saat_antre", "Saate bak", () => Arayuz.Mesaj("Üçü gösteriyor. Sarkaç sallanıyor ama akrep hiç ilerlemiyor."));
-            Etk("ocak", "Ocağa bak", () => Arayuz.Mesaj("Çaydanlık ılık."));
+            Etk("saat_antre", "Saate bak", () => { IpucuGor("saat"); Arayuz.Mesaj("Saat " + deg.SaatYazi + ". Sarkaç sallanıyor ama yelkovan hiç ilerlemiyor.", 5f); });
+            Etk("fici_tebesir", "Fıçıya bak", () => { IpucuGor("fici"); Arayuz.Mesaj("Kapağına tebeşirle “" + deg.fici + "” yazılmış.", 5f); }, () => deg.ipucu == "fici");
+
+            // Cati anahtari her oyunda bu bes yerden birinde saklidir; otekiler yalniz bakilan esyadir
+            AramaYeri("kuvet", "Kolunu suya daldır", "Küvete bak", () => Oldu("al_anahtar_cati") && deg.cati == "kuvet" ? "Su durulmuş. Dipte tıpadan başka bir şey yok." : "Su kapkara. Dibi görünmüyor.", KuveteUzan);
+            AramaYeri("besik", "Elini yastığın altına sok", "Beşiğe bak", BesikYazi, BesikteAra);
+            AramaYeri("piyano", "Elini tellerin arasına sok", "Piyanoya bak", () => "Tuşların üstünde toz yok. Biri hâlâ çalıyor.", PiyanodaAra);
+            AramaYeri("palto_antre", "Elini cebine sok", "Paltoya bak", () => "Ağır, nemli bir palto. Cepleri boş.", PaltodaAra);
+            AramaYeri("ocak", "Küllerin altını yokla", "Ocağa bak", () => "Çaydanlık ılık.", OcaktaAra);
 
             CanliEsyaKur(); OlaylariKur();
+        }
+
+        // Kasanin sifresini tasiyan esyaya bakildi: gorev yazisi artik okunani hatirlatir
+        void IpucuGor(string yer) { if (deg.ipucu == yer) O.Bayrak("gor_ipucu"); }
+
+        string BesikYazi()
+        {
+            if (deg.ipucu != "besik") return "Boş. Yastık hâlâ sıcak.";
+            IpucuGor("besik"); return "Başucuna kazınmış: “Elif, " + deg.DogumYazi + "”";
+        }
+
+        void AramaYeri(string id, string ara, string bak, Func<string> soz, Func<IEnumerator> sahne)
+        {
+            var k = E(id); if (k == null) return; Etkilesim e = null;
+            bool Burada() => deg.cati == id && !Oldu("al_anahtar_cati");
+            e = Etkilesim.Kur(k.gameObject, () => { e.basiliSure = Burada() ? 1.8f : 0f; return Burada() ? ara + "  (basılı tut)" : bak; }, () => { if (Burada()) Oynat(sahne()); else Arayuz.Mesaj(soz(), 4.5f); });
         }
 
         void Topla(string id, string ses)
@@ -175,6 +196,10 @@ namespace KaraKonak
         // ================================================================== kayittaki olaylara gore evi hazirla
         public void DunyaUygula()
         {
+            deg = new Degisim(O.k.tohum, EvVerisi.I != null ? EvVerisi.I.noktalar : null); deg.Uygula(E);
+            SaatKur(); if (deg.ipucu == "fici") TebesirYaz("fici_tebesir", deg.fici);
+            foreach (var kp in deg.AcikKapilar(Kapi.Hepsi)) kp.Hemen(true, deg.Aralik(kp.ad));
+
             foreach (var b in O.k.bayraklar) if (b.StartsWith("al_")) Gizle(b.Substring(3));
             Goster("fener"); if (Oldu("al_fener")) Gizle("fener");
 
@@ -227,7 +252,7 @@ namespace KaraKonak
             sonGorev = s; Arayuz.I.Gorev(s, goster);
         }
 
-        string GorevYazisi()
+        public string GorevYazisi()
         {
             if (!Oldu("giris")) return "Konağa gir.";
             if (!Oldu("al_fener")) return "Karanlıkta ışığa ihtiyacın var.\nGirişteki konsola bak.";
@@ -235,13 +260,13 @@ namespace KaraKonak
             {
                 if (Oldu("sigorta_takildi")) return "Panodaki kolu kaldır.";
                 if (O.Var("sigorta")) return "Sigortayı kazan dairesindeki panoya tak.";
-                if (Oldu("pano_gor")) return "Yedek sigortayı bul.\nBodrumdaki depoda, arka duvarın rafında olmalı.";
+                if (Oldu("pano_gor")) return "Yedek sigortayı bul.\n" + (Oldu("oku_not_kazan") ? Buyut(Metinler.Yer[deg.sigorta]) + " olmalı." : "Yeri, kazan dairesindeki notta yazıyor.");
                 if (Oldu("kilit_bodrum")) return "Kazan dairesindeki sigorta panosunu bul.";
                 if (O.Var("anahtar_bodrum")) return "Bodruma in.\nKapısı alt koridorda, mutfağın yanında.";
-                return "Elektriği getir.\nBodrumun anahtarı mutfakta, duvardaki askıda.";
+                return "Elektriği getir.\n" + (Oldu("oku_not_fener") ? "Bodrumun anahtarı " + Metinler.Yer[deg.bodrum] + "." : "Konsoldaki notu oku.");
             }
             if (!Oldu("oku_not_kasa")) return "Salondan müzik geliyor.";
-            if (!Oldu("kasa")) return Oldu("tablo") ? "Kasayı aç.\nYıl, ailenin yüzünde." : "Kütüphanedeki aile resmini bul.\nKasa onun arkasında.";
+            if (!Oldu("kasa")) return (Oldu("tablo") ? "Kütüphanedeki kasayı aç." : "Kütüphanedeki aile resmini bul. Kasa arkasında.") + "\nŞifre: " + (Oldu("gor_ipucu") ? string.Format(Metinler.Sifre[deg.ipucu].bulundu, deg.IpucuYazi) : Metinler.Sifre[deg.ipucu].gorev);
             if (!O.Var("anahtar_nine") && !Oldu("al_anahtar_nine")) return "Kasadaki anahtarı al.";
             if (!Oldu("telefon")) return "Telefon çalıyor.\nAlt koridorda.";
             if (!Oldu("gunluk")) return "Ninenin odasına çık.\nÜst koridorda, sağdaki son kapı.";
@@ -250,7 +275,7 @@ namespace KaraKonak
                 string s = "Üç emaneti topla.";
                 if (!Oldu("al_cuvaldiz")) s += "\n—  Çuvaldız: dikiş odasında, mankenin yakasında";
                 if (!Oldu("al_kurdele")) s += "\n—  Al kurdele: bebek odasında, Elif'in bebeğinde";
-                if (!Oldu("al_sac")) s += Oldu("kilit_cati") ? "\n—  Saç tutamı: çatı arasındaki yuvada" : O.Var("anahtar_cati") ? "\n—  Saç tutamı: çatı arasında (anahtar sende)" : Oldu("oku_not_misafir") ? "\n—  Saç tutamı: çatı arasında (anahtarı banyodaki küvette)" : "\n—  Saç tutamı: çatı arasında (kilitli, anahtarı misafir odasında ara)";
+                if (!Oldu("al_sac")) s += Oldu("kilit_cati") ? "\n—  Saç tutamı: çatı arasındaki yuvada" : O.Var("anahtar_cati") ? "\n—  Saç tutamı: çatı arasında (anahtar sende)" : Oldu("oku_not_misafir") ? "\n—  Saç tutamı: çatı arasında (anahtarı " + Metinler.Yer[deg.cati] + ")" : "\n—  Saç tutamı: çatı arasında (kilitli, anahtarı misafir odasında ara)";
                 return s;
             }
             if (!Oldu("gizli_oda")) return "Aşağıda bir kapı açıldı.\nMahzene in. Durma.";
@@ -258,12 +283,14 @@ namespace KaraKonak
             return "Karar ver.";
         }
 
+        static string Buyut(string s) => char.ToUpperInvariant(s[0]) + s.Substring(1);
+
         public void KilitliKapi(string kilit)
         {
             switch (kilit)
             {
                 case "dis": Arayuz.Mesaj(Oldu("giris") ? "Açılmıyor. Sanki dışarıdan biri tutuyor." : "Kilitli."); break;
-                case "bodrum": Arayuz.Mesaj("Kilitli. Anahtarı mutfakta, askıda olmalı."); break;
+                case "bodrum": Arayuz.Mesaj("Kilitli. " + (Oldu("oku_not_fener") ? "Anahtarı " + Metinler.Yer[deg.bodrum] + " olmalı." : "Anahtarın yeri konsoldaki notta yazıyordur."), 4.5f); break;
                 case "nine": Arayuz.Mesaj("Kilitli. İçeriden bir sandalyenin gıcırtısı geliyor."); break;
                 case "cati": Arayuz.Mesaj("Kilitli. Yukarıda bir şey sürükleniyor."); Ses.Nokta("Ust_Suru", P.transform.position + Vector3.up * 3.6f, 0.5f, 14f); break;
                 case "civili": Arayuz.Mesaj("Tahtalarla çivilenmiş."); break;

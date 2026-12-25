@@ -59,6 +59,10 @@ def vurus():
 def sonlar():
     mj=lambda n:{63:64,70:71,75:76,82:83,51:52,58:59,48:49,60:61}.get(n,n); A=[tuple(mj(n) for n in a) for a in AKOR]; E1=[(b,s*1.05,mj(n),g) for b,s,n,g in ezgi(6,0,66,9,1.0,0.02)]+[(b,s*1.05,mj(n)+12,g) for b,s,n,g in ezgi(42,0,72,10,1.0,0.02)]; P=[(0,104,E1+[(6+i*3+j,1.6,(A*2)[i][j]-0,46) for i in range(24) for j in range(3)]),(48,72,[(42+i*3,3.1,n,48) for i in range(12) for n in A[i]]),(53,60,[(42+i*3,3.1,A[i][2]+12,44) for i in range(12)]),(42,70,[(6+i*3,3,(A*2)[i][0]-12,50) for i in range(24)]+[(78,6,38,50)]),(10,50,[(78,3,74,50),(79.5,3,78,44),(81,4,81,40)])]; yaz('Son_Huzur',yanki(cal(P,76,5),2.6,0.32,stereo=True),guc=-19)
     P=[(10,96,ezgi(0,12,80,11,1.2,0.04)),(52,90,[(i*3,3.1,n-12,64) for i in range(12) for n in AKOR[i][:2]]+[(36,9,n,80) for n in(38,39,45)]),(43,110,[(0,36,26,70),(36,10,25,90)]),(44,80,[(18+i*3,3.1,n,40+i*7) for i in range(9) for n in(74,75,81)]),(14,90,[(0,6,38,80),(18,6,38,86),(36,8,26,110)]),(116,110,[(36,2,33,120),(39,2,33,110),(42,2,33,90)])]; x=cal(P,63,5); yaz('Son_Karanlik',yanki(wow(x,0.006,0.4),3.2,0.36,2600,stereo=True),guc=-18)
+def piyano():
+    r=R(21); P=[(0,110,[(0.2+i*0.11+r.uniform(0,0.05),0.5,int(n),int(r.integers(18,42))) for i,n in enumerate(r.integers(28,52,14))]),(15,90,[(0.3+i*0.17,0.9,int(n),int(r.integers(20,46))) for i,n in enumerate(sorted(r.integers(33,60,9)))])]; x=cal(P,90,2.2); s=len(x)/SR; T=zmn(s)[:len(x)]; c=bant(gur(s+0.1,3)[:len(x)],300,2800)*np.interp(T,[0,0.2,1.4,2.0],[0,0.05,0.03,0]); yaz('Piyano_Tel',yanki(wow(x/np.abs(x).max(),0.006,0.7)+c[:,None],2.2,0.3,2600,stereo=True).mean(1),guc=-20)
+    x=cal([(0,127,[(0,4,n,122) for n in(22,23,25,28,30,35)]),(3,110,[(0,4,n,100) for n in(34,35,41)])],80,2.5); yaz('Piyano_Vurus',yanki(doy(x/np.abs(x).max(),1.8),2.2,0.3,2400,stereo=True).mean(1),guc=-14)
+    N=ezgi(0,0,70,31,1.1,0.05)[:15]; x=cal([(3,120,N),(0,90,[(b,s,n-12,g-26) for b,s,n,g in N[::3]])],66,3.5); yaz('Piyano_Ninni',yanki(wow(x/np.abs(x).max(),0.005,0.4),2.4,0.4,2200,stereo=True).mean(1),guc=-19)
 def miril():
     """hayaletin ninni mirildanmasi (dongu)"""
     bpm=58; L=int(36*60/bpm*SR); f=np.zeros(L); a=np.zeros(L); b=0
@@ -98,7 +102,7 @@ def telefon():
     for i,(b,m,f) in enumerate(S): x=yasli(m,t=i,fis=0.3+f*0.7); L.append((x,t,0.9)); Z.append((round(t,2),m)); t+=len(x)/SR+b
     x=kat(*L); x=np.r_[x,np.zeros(int(1.5*SR))]; x=bant(doy(x,2.6),340,3000,3); n=len(x); r=R(8); pop=np.zeros(n); ix=r.integers(0,n,int(n/SR*14)); pop[ix]=r.normal(0,1,len(ix)); h=np.sin(2*np.pi*50*np.arange(n)/SR)+0.4*np.sin(2*np.pi*150*np.arange(n)/SR); yaz('Telefon_Ses',x*0.8+bant(pop,500,3000)*0.8+bant(gur(n/SR+0.1,3)[:n],400,2800)*0.02+h*0.006,guc=-17); json.dump(Z,open(U+'/telefon_zaman.json','w'),ensure_ascii=False)
     yaz('Nine_Son',yanki(yasli('Hakkını helal et, evladım. Bitti artık.',t=30,fis=0.1,hiz=0.8),1.8,0.09,3200),guc=-19); yaz('Son_Fisilti',yanki(fisilda(soyle('Teşekkür ederim evladım.','fahrettin',0.76),1.05,77),1.8,0.06,3800),guc=-18)
-G=dict(kutu=kutu,gramofon=gramofon,menu=menu,gerilim=gerilim,kovalama=kovalama,vurus=vurus,sonlar=sonlar,miril=miril,fisilti=fisilti,telefon=telefon)
+G=dict(piyano=piyano,kutu=kutu,gramofon=gramofon,menu=menu,gerilim=gerilim,kovalama=kovalama,vurus=vurus,sonlar=sonlar,miril=miril,fisilti=fisilti,telefon=telefon)
 def _c(g):
     try: G[g](); return g,'tamam'
     except Exception as h: import traceback; return g,repr(h)[:300]+' satir '+str([t.lineno for t in traceback.extract_tb(h.__traceback__)])
